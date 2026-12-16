@@ -1107,17 +1107,79 @@ function toggleMobileDrawer() {
 }
 
 // ==========================================
-// DEFINIÇÕES - NOTIFICAÇÃO PROFISSIONAL
+// DEFINIÇÕES DO SISTEMA (MODO, IDIOMA E TOAST)
 // ==========================================
-function salvarConfiguracoes() {
-    // Cria o elemento da notificação dinamicamente
+
+const traducoesSmartGest = {
+    pt: {
+        tituloConfig: "Definições do Sistema",
+        subtituloConfig: "Configure o comportamento básico da sua plataforma de vendas.",
+        labelModo: "Modo",
+        labelIdioma: "Idioma",
+        btnGuardarConfig: "Guardar Configurações",
+        msgConfigSalva: "Definições guardadas com sucesso!"
+    },
+    en: {
+        tituloConfig: "System Settings",
+        subtituloConfig: "Configure the basic behavior of your sales platform.",
+        labelModo: "Mode",
+        labelIdioma: "Language",
+        btnGuardarConfig: "Save Settings",
+        msgConfigSalva: "Settings saved successfully!"
+    }
+};
+
+function getConfigUsuario() {
+    const usuario = getUsuarioAtivo();
+    return JSON.parse(localStorage.getItem(`smartgest_config_${usuario}`)) || {
+        modo: "padrao",
+        idioma: "pt"
+    };
+}
+
+function aplicarModoVisual(modo) {
+    document.body.classList.remove("dark-mode", "light-mode");
+    if (modo === "dark") {
+        document.body.classList.add("dark-mode");
+    } else if (modo === "white") {
+        document.body.classList.add("light-mode");
+    }
+}
+
+function aplicarIdiomaInterface(idioma) {
+    const dict = traducoesSmartGest[idioma] || traducoesSmartGest.pt;
+
+    const h2Config = document.querySelector("#tab-configuracoes .section-header h2");
+    const pConfig = document.querySelector("#tab-configuracoes .form-card p");
+    const lblModo = document.querySelector('label[for="config-modo"]');
+    const lblIdioma = document.querySelector('label[for="config-idioma"]');
+    const btnGuardar = document.querySelector('#tab-configuracoes button[onclick="salvarConfiguracoes()"]');
+
+    if (h2Config) h2Config.innerHTML = `<i class="fa-solid fa-gear text-blue"></i> ${dict.tituloConfig}`;
+    if (pConfig) pConfig.innerText = dict.subtituloConfig;
+    if (lblModo) lblModo.innerText = dict.labelModo;
+    if (lblIdioma) lblIdioma.innerText = dict.labelIdioma;
+    if (btnGuardar) btnGuardar.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> ${dict.btnGuardarConfig}`;
+}
+
+function aplicarConfiguracoesSalvas() {
+    const cfg = getConfigUsuario();
+    aplicarModoVisual(cfg.modo);
+    aplicarIdiomaInterface(cfg.idioma);
+
+    const selectModo = document.getElementById("config-modo");
+    const selectIdioma = document.getElementById("config-idioma");
+
+    if (selectModo) selectModo.value = cfg.modo;
+    if (selectIdioma) selectIdioma.value = cfg.idioma;
+}
+
+function mostrarToastConfig(mensagem) {
     const toast = document.createElement('div');
-    
-    // Aplica os estilos diretamente para garantir a identidade visual do SmartGest
     toast.style.position = 'fixed';
     toast.style.top = '20px';
     toast.style.right = '20px';
-    toast.style.backgroundColor = '#10b981'; // Verde de sucesso do sistema
+    toast.style.backgroundColor = '#10b981';
     toast.style.color = '#ffffff';
     toast.style.padding = '12px 24px';
     toast.style.borderRadius = '8px';
@@ -1129,14 +1191,10 @@ function salvarConfiguracoes() {
     toast.style.alignItems = 'center';
     toast.style.gap = '8px';
     toast.style.transition = 'all 0.3s ease';
-    
-    // Ícone do FontAwesome e texto
-    toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> Definições guardadas com sucesso!`;
-    
-    // Adiciona ao corpo da página
+
+    toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${mensagem}`;
     document.body.appendChild(toast);
-    
-    // Remove suavemente após 3 segundos
+
     setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-10px)';
@@ -1144,34 +1202,21 @@ function salvarConfiguracoes() {
     }, 3000);
 }
 
-// Função autónoma para calcular e desenhar as métricas no Dashboard do SmartGest
-function renderizarMetricasDashboard() {
-    // 1. Tenta capturar os teus arrays de dados globais (vendas, produtos, clientes)
-    // Se por acaso os arrays locais do script estiverem vazios, lê do localStorage
-    const listaVendas = (typeof vendas !== 'undefined' && vendas.length > 0) ? vendas : (JSON.parse(localStorage.getItem('smartgest_vendas')) || []);
-    const listaProdutos = (typeof produtos !== 'undefined' && produtos.length > 0) ? produtos : (JSON.parse(localStorage.getItem('smartgest_produtos')) || []);
-    const listaClientes = (typeof clientes !== 'undefined' && clientes.length > 0) ? clientes : (JSON.parse(localStorage.getItem('smartgest_clientes')) || []);
+function salvarConfiguracoes() {
+    const usuario = getUsuarioAtivo();
+    const modo = document.getElementById("config-modo")?.value || "padrao";
+    const idioma = document.getElementById("config-idioma")?.value || "pt";
 
-    let receitaTotal = 0;
-    let qtdVendasHoje = listaVendas.length;
+    const novaConfig = { modo, idioma };
+    localStorage.setItem(`smartgest_config_${usuario}`, JSON.stringify(novaConfig));
 
-    // 2. Calcula a receita total acumulada somando o valor de cada venda
-    listaVendas.forEach(venda => {
-        receitaTotal += parseFloat(venda.total || 0);
-    });
+    aplicarModoVisual(modo);
+    aplicarIdiomaInterface(idioma);
 
-    // 3. Mapeia os IDs exatos encontrados no teu HTML
-    const elVendasQtd = document.getElementById('dash-vendas-qtd');
-    const elReceitaTotal = document.getElementById('dash-receita-total');
-    const elProdutosQtd = document.getElementById('dash-produtos-qtd');
-    const elClientesQtd = document.getElementById('dash-clientes-qtd');
-
-    // 4. Atualiza os componentes visuais caso existam no ecrã atual
-    if (elVendasQtd) elVendasQtd.innerText = qtdVendasHoje;
-    if (elReceitaTotal) elReceitaTotal.innerText = receitaTotal.toLocaleString('pt-PT') + " Kz";
-    if (elProdutosQtd) elProdutosQtd.innerText = listaProdutos.length;
-    if (elClientesQtd) elClientesQtd.innerText = listaClientes.length;
+    const dict = traducoesSmartGest[idioma] || traducoesSmartGest.pt;
+    mostrarToastConfig(dict.msgConfigSalva);
 }
+
 
 // Executa a atualização automaticamente sempre que o dashboard.html terminar de carregar o DOM
 document.addEventListener("DOMContentLoaded", function() {
@@ -1180,3 +1225,4 @@ document.addEventListener("DOMContentLoaded", function() {
         renderizarMetricasDashboard();
     }
 });
+

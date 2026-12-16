@@ -9,6 +9,28 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style/drawer.css">
     <link rel="shortcut icon" href="image/logo_smartgest.svg" type="image/x-icon">
+    <style>
+    body.dark-mode {
+        background-color: #0f172a;
+        color: #f8fafc;
+    }
+
+    body.dark-mode .main-content,
+    body.dark-mode .form-card,
+    body.dark-mode .table-container,
+    body.dark-mode .profile-dropdown {
+        background-color: #1e293b;
+        color: #f8fafc;
+        border-color: #334155;
+    }
+
+    body.dark-mode input,
+    body.dark-mode select {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: #475569 !important;
+    }
+</style>
 </head>
 
 <body>
@@ -82,25 +104,24 @@
                     </p>
 
                     <div class="form-field">
-                        <label>Modo</label>
-                        <select style="background-color: #f1f5f9; color: #64748b;">
-                            <option>Padrão</option>
-                            <option>White</option>
-                            <option>Dark</option>
-                        </select>
-                    </div>
+    <label for="config-modo">Modo</label>
+    <select id="config-modo" style="background-color: #f1f5f9; color: #64748b;">
+        <option value="padrao">Padrão</option>
+        <option value="white">White</option>
+        <option value="dark">Dark</option>
+    </select>
+</div>
 
-                    <div class="form-field">
-                        <label>Idioma</label>
-                        <select style="background-color: #f1f5f9; color: #64748b;">
-                            <option>Padrão</option>
-                            </select>
-                    </div>
-                   <!--  <div class="form-field">
-                        <label>Modo de Armazenamento</label>
-                        <input type="text" value="LocalBrowser Storage (Ativo e Seguro)" readonly
-                            style="background-color: #f1f5f9; cursor: not-allowed; color: #64748b;">
-                    </div> -->
+<div class="form-field">
+    <label for="config-idioma">Idioma</label>
+    <select id="config-idioma" style="background-color: #f1f5f9; color: #64748b;">
+        <option value="pt">Português (Padrão)</option>
+        <option value="en">English</option>
+    </select>
+</div>
+
+        
+        
 
                     <button class="btn-primary btn-full" onclick="salvarConfiguracoes()" style="margin-top: 10px;">
                         <i class="fa-solid fa-floppy-disk"></i> Guardar Configurações
@@ -178,6 +199,7 @@
     </div>
 
     <script src="script/script.js"></script>
+    
 </body>
 
 </html>
