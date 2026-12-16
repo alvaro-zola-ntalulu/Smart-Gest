@@ -40,6 +40,7 @@ function carregarDadosDoUsuario() {
 window.onload = function() {
     // 1. Garante o carregamento dos dados certos antes de tudo
     carregarDadosDoUsuario();
+    aplicarConfiguracoesSalvas();
 
     const path = window.location.pathname;
     const paginaAtual = path.substring(path.lastIndexOf('/') + 1);
