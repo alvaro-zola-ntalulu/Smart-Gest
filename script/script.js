@@ -1,9 +1,7 @@
 // Banco de dados de utilizadores permitidos
 const usuariosPermitidos = {
     "alvaro": { senha: "admin2026", nome: "Álvaro Zola Ntalulu", inicial: "AN" },
-    "francisco": { senha: "vendas123", nome: "Francisco Gamboa", inicial: "FG" },
-    "edvanio": { senha: "pumangol", nome: "Edvânio Simões", inicial: "ES" },
-    "ulisses": { senha: "inevitavel", nome: "Yami Ulísses", inicial: "J" },
+    "francisco": { senha: "vendas123", nome: "Francisco Gamboa", inicial: "FG" }
 };
 
 // Busca o utilizador logado ou define um padrão ("comum") se não encontrar
