@@ -167,11 +167,15 @@ function renderProdutos() {
 
         contadorExibidos++;
         const custoBase = prod.custo !== undefined ? prod.custo : Math.round(prod.preco * 0.75);
+        const margemLucro = prod.margem !== undefined
+            ? prod.margem
+            : (custoBase > 0 ? ((prod.preco - custoBase) / custoBase) * 100 : 0);
         tbody.innerHTML += `
             <tr>
                 <td>${prod.nome}</td>
                 <td>${custoBase.toLocaleString('pt-PT')} Kz</td>
                 <td>${prod.preco.toLocaleString('pt-PT')} Kz</td>
+                <td>${margemLucro.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}%</td>
                 <td>${prod.stock}</td>
                 <td>
                     <button class="btn-edit" onclick="editProduct(${index})"><i class="fa-solid fa-pencil"></i></button>
@@ -204,6 +208,7 @@ function clearProductForm() {
     document.getElementById('prod-nome').value = "";
     document.getElementById('prod-preco').value = "";
     document.getElementById('prod-custo').value = "";
+    document.getElementById('prod-margem').value = "";
     document.getElementById('prod-stock').value = "";
 }
 
@@ -211,15 +216,20 @@ function saveProduct() {
     const nome = document.getElementById('prod-nome').value.trim();
     const preco = parseFloat(document.getElementById('prod-preco').value);
     const custo = parseFloat(document.getElementById('prod-custo').value);
+    const margemInput = document.getElementById('prod-margem').value.trim();
+    const margemInformada = margemInput === "" ? NaN : parseFloat(margemInput);
     const stock = parseInt(document.getElementById('prod-stock').value);
     const index = document.getElementById('product-edit-index').value;
 
-    if(!nome || isNaN(preco) || isNaN(custo) || isNaN(stock)) {
+    if(!nome || isNaN(preco) || isNaN(custo) || isNaN(stock) || (!isNaN(margemInformada) && margemInformada < 0)) {
         showProductAlert("Campos Incompletos", "Por favor, preencha todos os campos do produto corretamente!", "error");
         return;
     }
 
-    const item = { nome, preco, custo, stock };
+    const margem = isNaN(margemInformada)
+        ? (custo > 0 ? ((preco - custo) / custo) * 100 : 0)
+        : margemInformada;
+    const item = { nome, preco, custo, margem, stock };
     if(index === "") { 
         produtos.push(item); 
         showProductAlert("Produto Adicionado", `"${nome}" foi registado no sistema com sucesso.`, "success");
@@ -239,7 +249,12 @@ function editProduct(index) {
     document.getElementById('product-edit-index').value = index;
     document.getElementById('prod-nome').value = prod.nome;
     document.getElementById('prod-preco').value = prod.preco;
-    document.getElementById('prod-custo').value = prod.custo !== undefined ? prod.custo : Math.round(prod.preco * 0.75);
+    const custoEdicao = prod.custo !== undefined ? prod.custo : Math.round(prod.preco * 0.75);
+    document.getElementById('prod-custo').value = custoEdicao;
+    document.getElementById('prod-margem').value =
+        prod.margem !== undefined
+            ? prod.margem
+            : (custoEdicao > 0 ? Number((((prod.preco - custoEdicao) / custoEdicao) * 100).toFixed(1)) : 0);
     document.getElementById('prod-stock').value = prod.stock;
     document.getElementById('product-form-container').classList.remove('hidden-element');
 }
