@@ -789,3 +789,24 @@ td:last-child {
 .tabela-clientes td:nth-child(2) {
     width: 30%; /* Espaço controlado para o contacto */
 }
+
+body.dark-mode {
+        background-color: #0f172a;
+        color: #f8fafc;
+    }
+
+    body.dark-mode .main-content,
+    body.dark-mode .form-card,
+    body.dark-mode .table-container,
+    body.dark-mode .profile-dropdown {
+        background-color: #1e293b;
+        color: #f8fafc;
+        border-color: #334155;
+    }
+
+    body.dark-mode input,
+    body.dark-mode select {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: #475569 !important;
+    }
