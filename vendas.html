@@ -70,49 +70,100 @@
             </header>
 
             <section id="tab-vendas" class="tab-content">
-                <div class="section-header">
-                    <h2><i class="fa-solid fa-cart-shopping text-blue"></i> Registar Venda</h2>
-                </div>
+    <div class="section-header">
+        <h2><i class="fa-solid fa-cart-shopping text-blue"></i> Registar Venda</h2>
+    </div>
 
-                <div class="form-card" style="margin-bottom: 24px;">
-                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;">Detalhes da Nova Venda</h4>
+    <div class="form-card" style="margin-bottom: 24px;">
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;">Detalhes da Nova Venda</h4>
 
-                    <div class="form-field">
-                        <label for="sale-client-select">Cliente</label>
-                        <select id="sale-client-select"></select>
-                    </div>
+        <!-- 1. Escolha intencional do tipo de comprador -->
+        <div class="form-field">
+            <label>Tipo de Comprador <span style="color: #dc2626;">*</span></label>
+            <div style="display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap;">
+                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500;">
+                    <input type="radio" name="sale-buyer-type" value="cliente" onchange="toggleClientSelect()">
+                    Cliente Registado
+                </label>
 
-                    <div class="form-field">
-                        <label for="sale-product-select">Produto</label>
-                        <select id="sale-product-select" onchange="updateSaleTotal()"></select>
-                    </div>
+                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500;">
+                    <input type="radio" name="sale-buyer-type" value="consumidor_avulso" onchange="toggleClientSelect()">
+                    Consumidor Avulso
+                </label>
+            </div>
+        </div>
 
-                    <div class="form-field">
-                        <label for="sale-qty">Quantidade</label>
-                        <input type="number" id="sale-qty" value="1" min="1" oninput="updateSaleTotal()">
-                    </div>
+        <!-- Aparece apenas quando "Cliente Registado" é escolhido -->
+        <div class="form-field" id="sale-client-wrapper" style="display: none;">
+            <label for="sale-client-select">Cliente</label>
+            <select id="sale-client-select"></select>
+        </div>
 
-                    <div class="form-field">
-                        <label for="sale-unit-price">Preço Unitário</label>
-                        <input type="text" id="sale-unit-price" value="0 Kz" readonly
-                            style="background-color: #f1f5f9; cursor: not-allowed;">
-                    </div>
+        <!-- 2. Seleção do produto e quantidade -->
+        <div class="form-field">
+            <label for="sale-product-select">Produto</label>
+            <select id="sale-product-select" onchange="onSaleProductChange()"></select>
+        </div>
 
-                    <div class="total-field">
-                        <p style="font-size: 0.85rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">TOTAL DA
-                            VENDA</p>
-                        <div id="sale-total" class="total-value">0 Kz</div>
-                    </div>
+        <div class="form-field">
+            <label for="sale-qty">Quantidade</label>
+            <input type="number" id="sale-qty" value="1" min="1" oninput="updateItemPreviewTotal()">
+        </div>
 
-                    <button class="btn-success btn-full" onclick="registerSale(event)" style="margin-top: 20px;">
-                        <i class="fa-solid fa-check"></i> FINALIZAR VENDA
-                    </button>
+        <div class="form-field">
+            <label for="sale-unit-price">Preço Unitário</label>
+            <input type="text" id="sale-unit-price" value="0 Kz" readonly
+                style="background-color: #f1f5f9; cursor: not-allowed;">
+        </div>
 
-                    <button class="btn-success btn-full" onclick="registerSale(event)" style="margin-top: 20px;">
-                        <i class="fa-solid fa-check"></i> ADICIONAR MAIS PRODUTOS
-                    </button>
-                </div>
-            </section>
+        <div class="total-field">
+            <p style="font-size: 0.85rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">SUBTOTAL DO ITEM</p>
+            <div id="sale-item-subtotal" class="total-value">0 Kz</div>
+        </div>
+
+        <!-- Adiciona o item à lista temporária da venda -->
+        <button type="button" class="btn-success btn-full" onclick="addProductToSale(event)" style="margin-top: 16px;">
+            <i class="fa-solid fa-plus"></i> ADICIONAR MAIS PRODUTOS
+        </button>
+
+        <hr style="margin: 24px 0; border: 0; border-top: 1px solid #e2e8f0;">
+
+        <!-- 3. Lista temporária de itens adicionados na venda atual -->
+        <div id="sale-cart-container" style="margin-bottom: 20px;">
+            <h5 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 12px;">Itens da Venda Atual</h5>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #e2e8f0; text-align: left;">
+                            <th style="padding: 8px;">Produto</th>
+                            <th style="padding: 8px;">Qtd</th>
+                            <th style="padding: 8px;">Preço Unit.</th>
+                            <th style="padding: 8px;">Subtotal</th>
+                            <th style="padding: 8px;">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sale-items-tbody">
+                        <tr>
+                            <td colspan="5" style="padding: 12px; text-align: center; color: #64748b;">
+                                Nenhum produto adicionado ainda.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. Total geral da venda e fechamento -->
+        <div class="total-field">
+            <p style="font-size: 0.85rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">TOTAL DA VENDA</p>
+            <div id="sale-total" class="total-value">0 Kz</div>
+        </div>
+
+        <button type="button" class="btn-success btn-full" onclick="registerSale(event)" style="margin-top: 20px;">
+            <i class="fa-solid fa-check"></i> FINALIZAR VENDA
+        </button>
+    </div>
+</section>
         </main>
 
         <footer class="mobile-nav">
