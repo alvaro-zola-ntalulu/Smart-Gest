@@ -9,6 +9,42 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style/drawer.css">
     <link rel="shortcut icon" href="image/logo_smartgest.svg" type="image/x-icon">
+    <style>
+    /* Só ativa quando estamos a gerar o PDF */
+    .modo-pdf #pdf-header {
+        display: block !important;
+    }
+
+    .modo-pdf {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        padding: 12px !important;
+        box-shadow: none !important;
+    }
+
+    .modo-pdf .badge {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background-color: #f8fafc !important;
+    }
+
+    .modo-pdf table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+    }
+
+    .modo-pdf th,
+    .modo-pdf td {
+        padding: 6px 8px !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+
+    .modo-pdf tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+</style>
 </head>
 
 <body>
@@ -23,8 +59,10 @@
                 <span id="fallback-side-title" class="sidebar-title-text">SMARTGEST</span>
             </div>
             <nav class="sidebar-menu">
-                
-                <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i>Download 📩</a>
+                <button type="button" onclick="downloadReportPDF()"
+                            style="display: inline-flex; align-items: center; background-color: #2563eb; color: #fff;  cursor: pointer;" class="menu-item">
+                            <i class="fa-solid fa-file-pdf"></i> Baixar PDF
+                        </button>
                 <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Voltar</a>
             </nav>
             <button class="menu-item logout-btn" onclick="handleLogout()">
@@ -32,7 +70,7 @@
             </button>
         </aside>
 
-        <main class="main-content  animacao-entrada">
+        <main class="main-content animacao-entrada">
 
             <header class="top-header">
                 <div class="user-profile-wrapper">
@@ -62,83 +100,99 @@
             </header>
 
             <section id="tab-relatorios" class="tab-content">
-                <div class="section-header">
+                <div class="section-header" style="flex-wrap: wrap; gap: 12px;">
                     <h2><i class="fa-solid fa-file-invoice-dollar text-blue"></i> Painel Analítico & Relatórios</h2>
 
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <label for="report-month-filter"
-                            style="font-size: 0.9rem; font-weight: 700; color: #475569;">Mês:</label>
-                        <select id="report-month-filter" onchange="renderRelatorios()"
-                            style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #fff; font-size: 0.9rem; color: #1e293b; outline: none; cursor: pointer;">
-                            <option value="ALL">Todo o Histórico</option>
-                            <option value="0">Janeiro</option>
-                            <option value="1">Fevereiro</option>
-                            <option value="2">Março</option>
-                            <option value="3">Abril</option>
-                            <option value="4">Maio</option>
-                            <option value="5">Junho</option>
-                            <option value="6">Julho</option>
-                            <option value="7">Agosto</option>
-                            <option value="8">Setembro</option>
-                            <option value="9">Outubro</option>
-                            <option value="10">Novembro</option>
-                            <option value="11">Dezembro</option>
-                        </select>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <label for="report-month-filter"
+                                style="font-size: 0.9rem; font-weight: 700; color: #475569;">Mês:</label>
+                            <select id="report-month-filter" onchange="renderRelatorios()"
+                                style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #fff; font-size: 0.9rem; color: #1e293b; outline: none; cursor: pointer;">
+                                <option value="ALL">Todo o Histórico</option>
+                                <option value="0">Janeiro</option>
+                                <option value="1">Fevereiro</option>
+                                <option value="2">Março</option>
+                                <option value="3">Abril</option>
+                                <option value="4">Maio</option>
+                                <option value="5">Junho</option>
+                                <option value="6">Julho</option>
+                                <option value="7">Agosto</option>
+                                <option value="8">Setembro</option>
+                                <option value="9">Outubro</option>
+                                <option value="10">Novembro</option>
+                                <option value="11">Dezembro</option>
+                            </select>
+                        </div>
+
+                        
                     </div>
                 </div>
 
-                <div style="margin-bottom: 24px;">
-                    <h4 id="report-scope-title"
-                        style="font-size: 1.05rem; font-weight: 700; color: #1e293b; margin-bottom: 12px;">Histórico
-                        Geral de Transações</h4>
+                <!-- Área que será exportada para PDF -->
+                <div id="report-export-area" style="background-color: #ffffff; padding: 8px; border-radius: 8px;">
+                    <div id="pdf-header" style="display: none; border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 18px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="margin: 0; font-size: 18px; color: #0f172a;">SMARTGEST — Relatório de Vendas</h2>
+            <p id="pdf-meta-info" style="margin: 4px 0 0; font-size: 11px; color: #475569;"></p>
+        </div>
+        <span style="font-size: 11px; font-weight: 700; color: #2563eb;">DOCUMENTO ANALÍTICO</span>
+    </div>
+</div>
+                    <div style="margin-bottom: 24px;">
+                        <h4 id="report-scope-title"
+                            style="font-size: 1.05rem; font-weight: 700; color: #1e293b; margin-bottom: 12px;">Histórico
+                            Geral de Transações</h4>
 
-                    <div class="report-badges"
-                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-                        <div class="badge"
-                            style="background-color: #eff6ff; border-left: 2px solid #3b82f6; padding: 16px; border-radius: 8px;">
-                            <strong
-                                style="color: #1e3a8a; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Vendas
-                                Concluídas</strong>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: #1d4ed8; margin-top: 6px;"><span
-                                    id="rep-vendas-count">0</span> Transações</div>
-                        </div>
+                        <div class="report-badges"
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                            <div class="badge"
+                                style="background-color: #eff6ff; border-left: 2px solid #3b82f6; padding: 16px; border-radius: 8px;">
+                                <strong
+                                    style="color: #1e3a8a; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Vendas
+                                    Concluídas</strong>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #1d4ed8; margin-top: 6px;"><span
+                                        id="rep-vendas-count">0</span> Transações</div>
+                            </div>
 
-                        <div class="badge"
-                            style="background-color: #ecfdf5; border-left: 2px solid #10b981; padding: 16px; border-radius: 8px;">
-                            <strong
-                                style="color: #064e3b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Faturação
-                                Mensal (Bruto)</strong>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: #047857; margin-top: 6px;"><span
-                                    id="rep-receita-count">0 Kz</span></div>
-                        </div>
+                            <div class="badge"
+                                style="background-color: #ecfdf5; border-left: 2px solid #10b981; padding: 16px; border-radius: 8px;">
+                                <strong
+                                    style="color: #064e3b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Faturação
+                                    Mensal (Bruto)</strong>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #047857; margin-top: 6px;"><span
+                                        id="rep-receita-count">0 Kz</span></div>
+                            </div>
 
-                        <div class="badge"
-                            style="background-color: #faf5ff; border-left: 2px solid #a855f7; padding: 16px; border-radius: 8px;">
-                            <strong
-                                style="color: #4c1d95; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Lucro
-                                Líquido Real</strong>
-                            <div style="font-size: 1.5rem; font-weight: 800; color: #7e22ce; margin-top: 6px;"><span
-                                    id="rep-lucro-count">0 Kz</span></div>
+                            <div class="badge"
+                                style="background-color: #faf5ff; border-left: 2px solid #a855f7; padding: 16px; border-radius: 8px;">
+                                <strong
+                                    style="color: #4c1d95; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">Lucro
+                                    Líquido Real</strong>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #7e22ce; margin-top: 6px;"><span
+                                        id="rep-lucro-count">0 Kz</span></div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="table-container">
-                    <h3 style="margin-bottom: 15px; font-size: 1rem; font-weight: 700; color: #334155;">Registo
-                        Discriminado de Vendas</h3>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>DATA/HORA</th>
-                                <th>CLIENTE</th>
-                                <th>PRODUTO</th>
-                                <th>QTD</th>
-                                <th>TOTAL VENDA</th>
-                                <th style="color: #a855f7;">LUCRO ITEM</th>
-                            </tr>
-                        </thead>
-                        <tbody id="sales-report-table-body"></tbody>
-                    </table>
+                    <div class="table-container">
+                        <h3 style="margin-bottom: 15px; font-size: 1rem; font-weight: 700; color: #334155;">Registo
+                            Discriminado de Vendas</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DATA/HORA</th>
+                                    <th>CLIENTE</th>
+                                    <th>PRODUTO</th>
+                                    <th>QTD</th>
+                                    <th>TOTAL VENDA</th>
+                                    <th style="color: #a855f7;">LUCRO ITEM</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-report-table-body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
         </main>
@@ -211,7 +265,43 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="script/script.js"></script>
+    <script>
+        async function downloadReportPDF() {
+    const area = document.getElementById('report-export-area');
+    if (!area || typeof html2pdf === 'undefined') {
+        alert('Biblioteca html2pdf não carregada ou área do relatório não encontrada.');
+        return;
+    }
+
+    const selectMes = document.getElementById('report-month-filter');
+    const textoFiltro = selectMes ? selectMes.options[selectMes.selectedIndex].text : 'Geral';
+    const mesValor = selectMes ? selectMes.value : 'geral';
+    const sufixo = mesValor === 'ALL' ? 'historico-completo' : `mes-${Number(mesValor) + 1}`;
+
+    const metaInfo = document.getElementById('pdf-meta-info');
+    if (metaInfo) {
+        const agora = new Date().toLocaleString('pt-PT');
+        metaInfo.textContent = `Filtro: ${textoFiltro} | Emitido em: ${agora}`;
+    }
+
+    const opcoes = {
+        margin: [10, 10, 10, 10],
+        filename: `smartgest-relatorio-${sufixo}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    area.classList.add('modo-pdf');
+    try {
+        await html2pdf().set(opcoes).from(area).save();
+    } finally {
+        area.classList.remove('modo-pdf');
+    }
+}
+    </script>
 </body>
 
 </html>
