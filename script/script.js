@@ -1226,4 +1226,3 @@ document.addEventListener("DOMContentLoaded", function() {
         renderizarMetricasDashboard();
     }
 });
-

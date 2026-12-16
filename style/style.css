@@ -790,6 +790,7 @@ td:last-child {
     width: 30%; /* Espaço controlado para o contacto */
 }
 
+/* Modo Escuro */
 body.dark-mode {
         background-color: #0f172a;
         color: #f8fafc;
