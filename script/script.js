@@ -473,8 +473,11 @@ function executeClientDelete() {
     }
 }
 // ==========================================
-// SISTEMA DE EFETUAR VENDAS & DASHBOARD
+// SISTEMA DE EFETUAR VENDAS & CARRINHO
 // ==========================================
+
+let carrinhoVenda = [];
+let vendaSucessoLink = false;
 
 function renderVendasFormOptions() {
     const clientSelect = document.getElementById('sale-client-select');
@@ -483,169 +486,326 @@ function renderVendasFormOptions() {
     if (!clientSelect || !prodSelect) return;
 
     clientSelect.innerHTML = '<option value="">Selecionar cliente</option>';
-    clientes.forEach((c, idx) => { clientSelect.innerHTML += `<option value="${idx}">${c.nome}</option>`; });
+    clientes.forEach((c, idx) => {
+        clientSelect.innerHTML += `<option value="${idx}">${c.nome}</option>`;
+    });
 
     prodSelect.innerHTML = '<option value="">Selecionar produto</option>';
-    produtos.forEach((p, idx) => { prodSelect.innerHTML += `<option value="${idx}">${p.nome} (Dispo: ${p.stock})</option>`; });
+    produtos.forEach((p, idx) => {
+        prodSelect.innerHTML += `<option value="${idx}">${p.nome} (Dispo: ${p.stock})</option>`;
+    });
+
+    toggleClientSelect();
+    updateItemPreviewTotal();
+    renderSaleCart();
 }
 
-function updateSaleTotal() {
-    const selectElem = document.getElementById('sale-product-select');
-    if (!selectElem) return;
+function toggleClientSelect() {
+    const selecionado = document.querySelector('input[name="sale-buyer-type"]:checked');
+    const wrapper = document.getElementById('sale-client-wrapper');
+    const selectCliente = document.getElementById('sale-client-select');
 
-    const prodIdx = selectElem.value;
-    const qty = parseInt(document.getElementById('sale-qty').value) || 0;
+    if (!wrapper) return;
+
+    if (selecionado && selecionado.value === "cliente") {
+        wrapper.style.display = "block";
+    } else {
+        wrapper.style.display = "none";
+        if (selectCliente) selectCliente.value = "";
+    }
+}
+
+function obterCompradorSelecionado() {
+    const selecionado = document.querySelector('input[name="sale-buyer-type"]:checked');
+
+    if (!selecionado) {
+        return {
+            valido: false,
+            erroTitulo: "Comprador Não Selecionado",
+            erroMsg: "Escolha se a venda é para um Cliente Registado ou para Consumidor Avulso."
+        };
+    }
+
+    if (selecionado.value === "consumidor_avulso") {
+        return {
+            valido: true,
+            tipo: "consumidor_avulso",
+            nome: "Consumidor Avulso",
+            telefone: null
+        };
+    }
+
+    const selectCliente = document.getElementById('sale-client-select');
+    const clientIdx = selectCliente ? selectCliente.value : "";
+
+    if (clientIdx === "" || !clientes[clientIdx]) {
+        return {
+            valido: false,
+            erroTitulo: "Cliente Obrigatório",
+            erroMsg: "Marcou Cliente Registado. Selecione um cliente na lista ou mude para Consumidor Avulso."
+        };
+    }
+
+    const cli = clientes[clientIdx];
+    return {
+        valido: true,
+        tipo: "cliente",
+        nome: cli.nome,
+        telefone: cli.telefone || null
+    };
+}
+
+function onSaleProductChange() {
+    const prodSelect = document.getElementById('sale-product-select');
     const unitPriceInput = document.getElementById('sale-unit-price');
-    const totalDiv = document.getElementById('sale-total');
+    const prodIdx = prodSelect ? prodSelect.value : "";
 
-    if(prodIdx !== "") {
-        const preco = produtos[prodIdx].preco;
-        unitPriceInput.value = preco.toLocaleString('pt-PT') + " Kz";
-        totalDiv.innerText = (preco * qty).toLocaleString('pt-PT') + " Kz";
+    if (prodIdx !== "" && produtos[prodIdx]) {
+        unitPriceInput.value = produtos[prodIdx].preco.toLocaleString('pt-PT') + " Kz";
     } else {
         unitPriceInput.value = "0 Kz";
-        totalDiv.innerText = "0 Kz";
     }
+
+    updateItemPreviewTotal();
 }
 
-// ALERTA INTERNO DINÂMICO PARA VENDAS
-function showSaleAlert(title, message, isSuccess = false) {
-    const modal = document.getElementById('sale-alert-modal');
-    const iconDiv = document.getElementById('sale-alert-icon');
-    const titleH3 = document.getElementById('sale-alert-title');
-    const messageP = document.getElementById('sale-alert-message');
-    const btn = document.getElementById('sale-alert-btn');
+function updateItemPreviewTotal() {
+    const prodSelect = document.getElementById('sale-product-select');
+    const qtyInput = document.getElementById('sale-qty');
+    const subtotalDiv = document.getElementById('sale-item-subtotal');
 
-    if (!modal) return;
+    if (!prodSelect || !qtyInput || !subtotalDiv) return;
 
-    titleH3.innerText = title;
-    messageP.innerText = message;
+    const prodIdx = prodSelect.value;
+    const qty = parseInt(qtyInput.value) || 0;
 
-    if (isSuccess) {
-        iconDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-        iconDiv.style.color = "#22c55e";
-        btn.style.background = "#22c55e";
+    if (prodIdx !== "" && produtos[prodIdx] && qty > 0) {
+        const subtotal = produtos[prodIdx].preco * qty;
+        subtotalDiv.innerText = subtotal.toLocaleString('pt-PT') + " Kz";
     } else {
-        iconDiv.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
-        iconDiv.style.color = "#ef4444";
-        btn.style.background = "#2563eb";
+        subtotalDiv.innerText = "0 Kz";
     }
-
-    modal.style.display = "flex";
 }
 
-// 1. Deixa a variável global cá fora, sozinha no topo deste bloco
-let vendaSucessoLink = false;
+// Mantida por compatibilidade com chamadas antigas
+function updateSaleTotal() {
+    onSaleProductChange();
+}
 
-// 2. Função que MOSTRA o alerta (independente e isolada)
-function showSaleAlert(title, message, isSuccess) {
-    document.getElementById('sale-alert-title').innerText = title;
-    document.getElementById('sale-alert-message').innerText = message;
-    
-    // Define o ícone com base no sucesso ou erro
-    const iconEl = document.getElementById('sale-alert-icon');
-    if (iconEl) {
-        iconEl.innerText = isSuccess ? "" : "";
+function addProductToSale(event) {
+    if (event) event.preventDefault();
+
+    const comprador = obterCompradorSelecionado();
+    if (!comprador.valido) {
+        showSaleAlert(comprador.erroTitulo, comprador.erroMsg, false);
+        return;
     }
 
-    // Guarda o estado do sucesso para usarmos ao fechar
+    const prodIdx = document.getElementById('sale-product-select').value;
+    const qty = parseInt(document.getElementById('sale-qty').value) || 0;
+
+    if (prodIdx === "" || !produtos[prodIdx]) {
+        showSaleAlert("Produto Inválido", "Selecione um produto antes de adicionar à venda.", false);
+        return;
+    }
+
+    if (qty <= 0) {
+        showSaleAlert("Quantidade Inválida", "Informe uma quantidade maior que zero.", false);
+        return;
+    }
+
+    const produto = produtos[prodIdx];
+    const indexExistente = carrinhoVenda.findIndex(item => item.prodIdx === parseInt(prodIdx));
+    const qtdJaNoCarrinho = indexExistente !== -1 ? carrinhoVenda[indexExistente].quantidade : 0;
+
+    if (qtdJaNoCarrinho + qty > produto.stock) {
+        showSaleAlert(
+            "Stock Insuficiente",
+            `Apenas tens ${produto.stock} unidade(s) de "${produto.nome}" em estoque (já tens ${qtdJaNoCarrinho} nesta venda).`,
+            false
+        );
+        return;
+    }
+
+    const custoUnit = produto.custo !== undefined ? produto.custo : Math.round(produto.preco * 0.75);
+
+    if (indexExistente !== -1) {
+        carrinhoVenda[indexExistente].quantidade += qty;
+        carrinhoVenda[indexExistente].subtotal =
+            carrinhoVenda[indexExistente].quantidade * carrinhoVenda[indexExistente].precoUnit;
+    } else {
+        carrinhoVenda.push({
+            prodIdx: parseInt(prodIdx),
+            nome: produto.nome,
+            quantidade: qty,
+            precoUnit: produto.preco,
+            custoUnit: custoUnit,
+            subtotal: produto.preco * qty
+        });
+    }
+
+    document.getElementById('sale-product-select').value = "";
+    document.getElementById('sale-qty').value = "1";
+    document.getElementById('sale-unit-price').value = "0 Kz";
+    document.getElementById('sale-item-subtotal').innerText = "0 Kz";
+
+    renderSaleCart();
+}
+
+function removeSaleItem(index) {
+    carrinhoVenda.splice(index, 1);
+    renderSaleCart();
+}
+
+function renderSaleCart() {
+    const tbody = document.getElementById('sale-items-tbody');
+    const totalVendaDiv = document.getElementById('sale-total');
+    if (!tbody || !totalVendaDiv) return;
+
+    tbody.innerHTML = "";
+    let totalGeral = 0;
+
+    if (carrinhoVenda.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="padding: 12px; text-align: center; color: #64748b;">
+                    Nenhum produto adicionado ainda.
+                </td>
+            </tr>
+        `;
+        totalVendaDiv.innerText = "0 Kz";
+        return;
+    }
+
+    carrinhoVenda.forEach((item, idx) => {
+        totalGeral += item.subtotal;
+        tbody.innerHTML += `
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 8px;">${item.nome}</td>
+                <td style="padding: 8px;">${item.quantidade}</td>
+                <td style="padding: 8px;">${item.precoUnit.toLocaleString('pt-PT')} Kz</td>
+                <td style="padding: 8px;"><strong>${item.subtotal.toLocaleString('pt-PT')} Kz</strong></td>
+                <td style="padding: 8px;">
+                    <button type="button" class="btn-delete" onclick="removeSaleItem(${idx})" title="Remover item">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    totalVendaDiv.innerText = totalGeral.toLocaleString('pt-PT') + " Kz";
+}
+
+function showSaleAlert(title, message, isSuccess = false) {
+    const titleEl = document.getElementById('sale-alert-title');
+    const msgEl = document.getElementById('sale-alert-message');
+    const iconDiv = document.getElementById('sale-alert-icon');
+    const btn = document.getElementById('sale-alert-btn');
+    const modal = document.getElementById('sale-alert-modal');
+
+    if (titleEl) titleEl.innerText = title;
+    if (msgEl) msgEl.innerText = message;
+
+    if (iconDiv) {
+        iconDiv.innerHTML = isSuccess
+            ? '<i class="fa-solid fa-circle-check"></i>'
+            : '<i class="fa-solid fa-circle-xmark"></i>';
+        iconDiv.style.color = isSuccess ? "#22c55e" : "#ef4444";
+    }
+
+    if (btn) {
+        btn.style.background = isSuccess ? "#22c55e" : "#2563eb";
+    }
+
     vendaSucessoLink = isSuccess;
 
-    // Mostra o modal no ecrã
-    const modal = document.getElementById('sale-alert-modal');
     if (modal) modal.style.display = 'flex';
 }
 
-// 3. Função que FECHA o alerta e redireciona (independente e isolada)
 function closeSaleAlertModal() {
-    // Esconde o modal com segurança
     const modal = document.getElementById('sale-alert-modal');
     if (modal) modal.style.display = 'none';
 
-    // SE a venda foi concluída com sucesso, salta para o Dashboard!
     if (vendaSucessoLink) {
         window.location.href = "dashboard.html";
     }
 }
 
 function registerSale(event) {
-    if(event) event.preventDefault();
+    if (event) event.preventDefault();
 
-    const clientIdx = document.getElementById('sale-client-select').value;
-    const prodIdx = document.getElementById('sale-product-select').value;
-    const qty = parseInt(document.getElementById('sale-qty').value) || 0;
-
-    if(clientIdx === "" || prodIdx === "" || qty <= 0) {
-        showSaleAlert("Dados Incompletos", "Por favor, selecione o cliente, o produto e defina uma quantidade válida!", false);
+    const comprador = obterCompradorSelecionado();
+    if (!comprador.valido) {
+        showSaleAlert(comprador.erroTitulo, comprador.erroMsg, false);
         return;
     }
 
-    const produtoSelecionado = produtos[prodIdx];
-    const clienteSelecionado = clientes[clientIdx];
-
-    if(qty > produtoSelecionado.stock) {
-        showSaleAlert("Stock Insuficiente", `Operação cancelada! Apenas tens ${produtoSelecionado.stock} unidades disponíveis de "${produtoSelecionado.nome}".`, false);
+    if (carrinhoVenda.length === 0) {
+        showSaleAlert(
+            "Carrinho Vazio",
+            "Adicione pelo menos um produto usando o botão 'ADICIONAR MAIS PRODUTOS' antes de finalizar.",
+            false
+        );
         return;
     }
 
-    // Deduz o stock do produto
-    produtoSelecionado.stock -= qty;
-
-    const custoUnitario = produtoSelecionado.custo !== undefined ? produtoSelecionado.custo : Math.round(produtoSelecionado.preco * 0.75);
-    const totalVenda = produtoSelecionado.preco * qty;
-    const totalCusto = custoUnitario * qty;
-    const lucroLiquido = totalVenda - totalCusto;
+    // Confere estoque de todos os itens antes de alterar qualquer dado
+    for (const item of carrinhoVenda) {
+        const prod = produtos[item.prodIdx];
+        if (!prod || item.quantidade > prod.stock) {
+            showSaleAlert(
+                "Stock Insuficiente",
+                `Estoque insuficiente para "${item.nome}". Disponível: ${prod ? prod.stock : 0}.`,
+                false
+            );
+            return;
+        }
+    }
 
     const agora = new Date();
-    const dataFormatada = agora.toLocaleDateString('pt-PT') + " " + agora.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+    const dataFormatada =
+        agora.toLocaleDateString('pt-PT') +
+        " " +
+        agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    const timestamp = agora.getTime();
 
-    const novaVenda = {
-        data: dataFormatada,
-        timestamp: agora.getTime(),
-        cliente: clienteSelecionado.nome,
-        produto: produtoSelecionado.nome,
-        quantidade: qty,
-        total: totalVenda,
-        lucru: lucroLiquido
-    };
+    // Deduz estoque e regista cada item compatível com Dashboard e Relatórios
+    carrinhoVenda.forEach(item => {
+        const prod = produtos[item.prodIdx];
+        prod.stock -= item.quantidade;
 
-    // Insere no topo do teu histórico de vendas local
-    vendas.unshift(novaVenda);
-    
-    // Atualiza o localStorage global do SmartGest (Stock, Clientes e Vendas)
-    persistData();
+        const lucroItem = (item.precoUnit - item.custoUnit) * item.quantidade;
 
-    showSaleAlert("Venda Concluída!", `Sucesso! A venda para o cliente "${clienteSelecionado.nome}" foi processada.`, true);
-    
-    document.getElementById('sale-product-select').value = "";
-    document.getElementById('sale-qty').value = "1";
-    renderVendasFormOptions();
-    updateSaleTotal();
-}
-
-// Executa esta função sempre que a página do Dashboard carregar
-function atualizarPainelDashboard() {
-    const historicoGlobal = JSON.parse(localStorage.getItem('smartgest_vendas_global')) || [];
-    
-    let faturamentoTotal = 0;
-    let totalVendasRealizadas = historicoGlobal.length;
-
-    // Soma o campo 'total' de cada objeto de venda guardado
-    historicoGlobal.forEach(venda => {
-        faturamentoTotal += venda.total;
+        vendas.unshift({
+            data: dataFormatada,
+            timestamp: timestamp,
+            tipoComprador: comprador.tipo,
+            cliente: comprador.nome,
+            telefoneCliente: comprador.telefone,
+            produto: item.nome,
+            quantidade: item.quantidade,
+            total: item.subtotal,
+            lucro: lucroItem,
+            lucru: lucroItem
+        });
     });
 
-    // Se tiveres os elementos com estes IDs na tela inicial do dashboard, eles mudam automaticamente!
-    const txtFaturamento = document.getElementById('dashboard-faturamento');
-    const txtTotalVendas = document.getElementById('dashboard-total-vendas');
+    persistData();
 
-    if(txtFaturamento) txtFaturamento.innerText = faturamentoTotal.toLocaleString('pt-PT') + " Kz";
-    if(txtTotalVendas) txtTotalVendas.innerText = totalVendasRealizadas;
-}
+    carrinhoVenda = [];
+    document.querySelectorAll('input[name="sale-buyer-type"]').forEach(r => (r.checked = false));
+    document.getElementById('sale-product-select').value = "";
+    document.getElementById('sale-qty').value = "1";
+    document.getElementById('sale-unit-price').value = "0 Kz";
+    document.getElementById('sale-item-subtotal').innerText = "0 Kz";
 
-// Chamar a função ao carregar o ficheiro caso esteja na página certa
-if (document.getElementById('dashboard-faturamento') || document.getElementById('dashboard-total-vendas')) {
-    atualizarPainelDashboard();
+    renderVendasFormOptions();
+    showSaleAlert(
+        "Venda Concluída!",
+        `Sucesso! A venda para "${comprador.nome}" foi registada e o estoque atualizado.`,
+        true
+    );
 }
 
 // DASHBOARD E GRÁFICO SVG
