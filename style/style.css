@@ -6,7 +6,7 @@
     --text-main: #1e293b;           /* Texto Principal (Preto/Azul escuro) */
     --text-muted: #64748b;          /* Texto Secundário (Cinza) */
     --border-color: #e2e8f0;        /* Linhas e Bordas */
-    --success-color: #198754;       /* Verde para Vendas/Sucesso */
+    --success-color: #142c50;       /* Verde para Vendas/Sucesso */
     --danger-color: #dc3545;        /* Vermelho para Erros/Ações de Eliminar */
     --warning-color: #ffc107;       /* Amarelo para Alertas (Pouco Stock) */
     --sidebar-width: 260px;
@@ -504,7 +504,7 @@ button:active {
     padding: 10px 20px;
     border-radius: 8px;
 }
-.btn-success:hover { background-color: #146c43; }
+.btn-success:hover { background-color: #063a86; }
 
 .btn-filter {
     background-color: #e2e8f0;
