@@ -42,7 +42,7 @@
 
         <main class="main-content animacao-entrada">
 
-            <header class="top-header">
+            <!-- <header class="top-header">
                 <div class="user-profile-wrapper">
                     <div class="user-profile" onclick="toggleProfileDropdown(event)">
                         <div class="avatar" id="user-avatar">U</div>
@@ -67,7 +67,7 @@
                         </div>
                     </div>
                 </div>
-            </header>
+            </header> -->
 
             <section id="tab-configuracoes" class="tab-content">
                 <div class="section-header">
@@ -75,37 +75,93 @@
                 </div>
 
                 <div class="form-card">
-                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;" id="geral">
                         <i class="fa-solid fa-sliders text-blue" style="font-size: 1rem;"></i> Preferências Gerais
                     </h4>
                     <p style="margin: 8px 0 20px 0; color: #64748b; font-size: 0.9rem;">
                         Configure o comportamento básico da sua plataforma de vendas.
                     </p>
 
-                    <div class="form-field">
-    <label for="config-modo">Modo</label>
-    <select id="config-modo" style="background-color: #f1f5f9; color: #64748b;">
-        <option value="padrao">Padrão</option>
-        <option value="white">White</option>
-        <option value="dark">Dark</option>
-    </select>
-</div>
+                    <div id="inv1" style="display: none;" >
+                        <div class="form-field">
+                            <label for="config-modo">Modo</label>
+                            <select id="config-modo" style="background-color: #f1f5f9; color: #64748b;">
+                                <option value="padrao">Padrão</option>
+                                <option value="white">White</option>
+                                <option value="dark">Dark</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-field">
+                            <label for="config-idioma">Idioma</label>
+                            <select id="config-idioma" style="background-color: #f1f5f9; color: #64748b;">
+                                <option value="pt">Português (Padrão)</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                    </div>
 
-<div class="form-field">
-    <label for="config-idioma">Idioma</label>
-    <select id="config-idioma" style="background-color: #f1f5f9; color: #64748b;">
-        <option value="pt">Português (Padrão)</option>
-        <option value="en">English</option>
-    </select>
-</div>
-
-        
-        
-
-                    <button class="btn-primary btn-full" onclick="salvarConfiguracoes()" style="margin-top: 10px;">
-                        <i class="fa-solid fa-floppy-disk"></i> Guardar Configurações
-                    </button>
                 </div>
+
+                <div class="form-card" style="margin-top: 24px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;" id="secure">
+                        <i class="fa-solid fa-shield-halved text-blue" style="font-size: 1rem;"></i> Segurança da Conta
+                    </h4>
+                    <p style="margin: 8px 0 20px 0; color: #64748b; font-size: 0.9rem;">
+                        Atualize a sua palavra-passe e proteja o acesso à conta.
+                    </p>
+
+                    <div id="inv2" style="display: none;">
+                        <div style="display: grid; gap: 16px;">
+                            <div class="form-field">
+                                <label for="senha-atual">Senha Atual</label>
+                                <input type="password" id="senha-atual" placeholder="Introduza a senha atual"
+                                    autocomplete="current-password">
+                            </div>
+                            <div class="form-field">
+                                <label for="nova-senha">Nova Senha</label>
+                                <input type="password" id="nova-senha" placeholder="Introduza a nova senha"
+                                    autocomplete="new-password">
+                            </div>
+                            <div class="form-field">
+                                <label for="confirmar-senha">Confirmar Nova Senha</label>
+                                <input type="password" id="confirmar-senha" placeholder="Repita a nova senha"
+                                    autocomplete="new-password">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                            <button class="btn-primary" onclick="guardarSegurancaConta()" style="flex: 1; min-width: 180px;">
+                                <i class="fa-solid fa-key"></i> Guardar Segurança
+                            </button>
+                            <button class="btn-filter" onclick="bloquearSessao()" style="flex: 1; min-width: 180px;">
+                                <i class="fa-solid fa-lock"></i> Bloquear Sessão
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-card" style="margin-top: 24px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;" id="prefer">
+                        <i class="fa-solid fa-shield-halved text-blue" style="font-size: 1rem;"></i> Minhas Preferências
+                    </h4>
+                    <p style="margin: 8px 0 20px 0; color: #64748b; font-size: 0.9rem;">
+                        Personalise o site da forma que tu mais gostas.
+                    </p>
+
+                    <div id="inv3" style="display: none;">
+                        <div style="display: grid; gap: 16px;">
+                            <div class="form-field">
+                                <label for="senha-atual">Senha Atual</label>
+                                <input type="password" id="senha-atual" placeholder="Introduza a senha atual"
+                                    autocomplete="current-password">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary btn-full" onclick="salvarConfiguracoes()" style="margin-top: 24px;" id="deixar">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Configurações
+                </button>
             </section>
         </main>
 
@@ -145,7 +201,7 @@
         </aside>
     </div>
 
-    <div id="iban-modal"
+    <!-- <div id="iban-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
         <div class="form-card"
             style="width: 90%; max-width: 450px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
@@ -175,10 +231,47 @@
             <div id="modal-iban-list"
                 style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
-    </div>
+    </div> -->
 
     <script src="script/script.js"></script>
-    
+    <script>
+        var deixar = document.getElementById('deixar');
+        var geral = document.getElementById('geral');
+        var a = document.getElementById('inv1');
+        var secure = document.getElementById('secure');
+        var b = document.getElementById('inv2');
+        var prefer = document.getElementById('prefer');
+        var c = document.getElementById('inv3');
+        
+        deixar.addEventListener('click', CLICAR)
+        geral.addEventListener('click', Clicar);
+        secure.addEventListener('click', Clica);
+        prefer.addEventListener('click', clicar);
+        
+        function CLICAR() {
+            a.style.display = "none";
+            b.style.display = "none";
+            c.style.display = "none";
+        }
+
+        function Clicar() {
+            a.style.display = "block";
+            b.style.display = "none";
+            c.style.display = "none"
+        }
+
+        function Clica() {
+            a.style.display = "none";
+            b.style.display = "block";
+            c.style.display = "none";
+        }
+
+        function clicar() {
+            a.style.display = "none";
+            b.style.display = "none";
+            c.style.display = "block";
+        }
+    </script>
 </body>
 
 </html>

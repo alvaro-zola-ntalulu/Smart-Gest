@@ -811,3 +811,7 @@ body.dark-mode {
         color: #f8fafc !important;
         border-color: #475569 !important;
     }
+
+    body.dark-mode .preto {
+        color: black;
+    }

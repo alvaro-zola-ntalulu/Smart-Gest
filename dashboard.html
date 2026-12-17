@@ -247,7 +247,7 @@
 
         <main class="main-content animacao-entrada">
 
-            <header class="top-header">
+            <!-- <header class="top-header">
                 <div class="user-profile-wrapper">
                     <div class="user-profile" onclick="toggleProfileDropdown(event)" style="cursor: pointer;">
                         <div class="avatar" id="user-avatar">U</div>
@@ -272,7 +272,7 @@
                         </div>
                     </div>
                 </div>
-            </header>
+            </header> -->
 
             <section id="tab-inicio" class="tab-content">
                 <div class="welcome-section" style="margin-bottom: 24px;">
@@ -323,7 +323,7 @@
                     <div class="form-card"
                         style="display: flex; flex-direction: column; justify-content: space-between; background:#fff; padding:20px; border-radius:12px; border:1px solid #f1f5f9;">
                         <div>
-                            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 2px;">Vendas dos últimos 7 dias
+                            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 2px;" class="preto">Vendas dos últimos 7 dias
                             </h4>
                             <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:15px;" id="chart-max-value">Escala
                                 máxima: Dinâmica</p>
@@ -352,19 +352,20 @@
                     </div>
 
                     <div>
-                        <div class="alert-card" style="margin-bottom:15px;">
+                        <!-- <div class="alert-card" style="margin-bottom:15px;">
                             <h4 style="font-size: 1rem; font-weight: 700; color:#b45309;"><i
                                     class="fa-solid fa-triangle-exclamation"></i> Atenção!</h4>
                             <p style="font-size: 0.9rem; margin-top: 4px; color:#d97706;">Existem produtos com pouco
                                 stock no inventário.</p>
                             <a href="produtos.html" class="btn-view-more" style="background: #1b4a91;">Ver produtos</a>
-                        </div>
+                        </div> -->
 
                         <div class="dica-card">
                             <div class="dica-conteudo">
                                 <h4>Dica do dia</h4>
                                 <p>Registe sempre as suas vendas para saber exatamente quanto está a ganhar e controlar
-                                    melhor o fluxo.</p>
+                                    melhor o fluxo.
+                                </p>
                             </div>
                             <div class="dica-avatar-box">
                                 <i class="fa-solid fa-user-tie"
@@ -376,7 +377,7 @@
                             style="background:#fff; padding:20px; border-radius:12px; border:1px solid #f1f5f9;">
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
-                                <h4 style="font-size: 1rem; font-weight: 700; margin:0;">Produtos com pouco stock</h4>
+                                <h4 style="font-size: 1rem; font-weight: 700; margin:0;" class="preto">Produtos com pouco stock</h4>
                                 <a href="produtos.html" class="link-ver-todos">Ver todos</a>
                             </div>
                             <ul id="dash-low-stock-list"></ul>
@@ -427,7 +428,7 @@
 
     </div>
 
-    <div id="iban-modal"
+    <!-- <div id="iban-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
         <div class="form-card"
             style="width: 90%; max-width: 450px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
@@ -457,7 +458,7 @@
             <div id="modal-iban-list"
                 style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
-    </div>
+    </div> -->
     <script src="script/script.js"></script>
 </body>
 

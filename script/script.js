@@ -1150,7 +1150,7 @@ function aplicarModoVisual(modo) {
 function aplicarIdiomaInterface(idioma) {
     const dict = traducoesSmartGest[idioma] || traducoesSmartGest.pt;
 
-    const h2Config = document.querySelector("#tab-configuracoes .section-header h2");
+    const h2Config = document.querySelector("#tab-configuracoes  .section-header h2");
     const pConfig = document.querySelector("#tab-configuracoes .form-card p");
     const lblModo = document.querySelector('label[for="config-modo"]');
     const lblIdioma = document.querySelector('label[for="config-idioma"]');
