@@ -18,7 +18,31 @@
                 <div id="fallback-login-logo" class="shop-illustration" style="display:none;"></div>
             </div>
 
-            <a class="btn-login" href="index.html" style="text-decoration: none; color: white;" >Está a ser Desenvolvido</a>
+            <form id="login-form">
+                <p class="form-label">Bora criar a sua conta!</p>
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="Adicione o nome comercial" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <input type="number" id="usernumber" placeholder="Adicione o Contacto Comercial" required maxlength="9">
+                </div>
+                <div class="input-group">
+                    <input type="email" id="useremail" placeholder="Adicione o Email Comercial" required>
+                </div>
+                <div class="input-group">
+                    <input type="date" id="userdate">
+                </div>
+                
+                    <label for="profissao" style="display: block; text-align: left;">Oque tu fazes?</label>
+                    <select id="profissao" required>
+                        <option value="" disabled selected>Selecione uma opção!</option>
+                        <option value="Cabelereira">Cabelereira</option>
+                        <option value="Informático">Informático</option>
+                        <option value="Padeiro">Padeiro</option>
+                    </select>
+               
+                <button type="submit" class="btn-login">Criar Conta</button>
+            </form>
             
         </div>
     </div>
