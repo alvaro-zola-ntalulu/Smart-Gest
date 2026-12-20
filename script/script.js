@@ -3,6 +3,9 @@ const usuariosPermitidos = {
     "alvaro": { senha: "admin2026", nome: "Álvaro Zola Ntalulu", inicial: "AN" },
     "francisco": { senha: "vendas123", nome: "Francisco Gamboa", inicial: "FG" }
 };
+const senhasPadraoUsuarios = Object.fromEntries(
+    Object.entries(usuariosPermitidos).map(([usuario, conta]) => [usuario, conta.senha])
+);
 
 // Busca o utilizador logado ou define um padrão ("comum") se não encontrar
 function getUsuarioAtivo() {
@@ -37,7 +40,7 @@ function carregarDadosDoUsuario() {
 }
 
 // Executado sempre que qualquer página é totalmente carregada
-window.onload = function() {
+window.addEventListener("load", function() {
     // 1. Garante o carregamento dos dados certos antes de tudo
     carregarDadosDoUsuario();
     aplicarConfiguracoesSalvas();
@@ -46,7 +49,7 @@ window.onload = function() {
     const paginaAtual = path.substring(path.lastIndexOf('/') + 1);
 
     // 2. Bloqueia a execução do renderHeaderUsuario se estiver no index ou no login
-    if (paginaAtual !== "index.html" && paginaAtual !== "" && paginaAtual !== "login.html") {
+    if (paginaAtual !== "index.html" && paginaAtual !== "" && paginaAtual !== "login.html" && paginaAtual !== "registro.html") {
         renderHeaderUsuario();
         updateIbanDisplays(); // CORREÇÃO: Executa aqui de forma segura após carregar o usuário
     }
@@ -81,7 +84,7 @@ window.onload = function() {
         }
         renderRelatorios();
     }
-};
+});
 
 function renderHeaderUsuario() {
     const usuarioLogado = JSON.parse(sessionStorage.getItem('usuario_sessao'));
@@ -129,12 +132,18 @@ function handleLogin(event) {
     const userIn = document.getElementById('username').value.trim().toLowerCase();
     const passIn = document.getElementById('password').value;
     const errorDiv = document.getElementById('error-message');
+    const senhaGuardada = localStorage.getItem(`smartgest_seguranca_${userIn}`);
+
+    if (usuariosPermitidos[userIn] && senhaGuardada) {
+        usuariosPermitidos[userIn].senha = senhaGuardada;
+    }
 
     if (usuariosPermitidos[userIn] && usuariosPermitidos[userIn].senha === passIn) {
         if (errorDiv) errorDiv.classList.add('hidden');
         
         sessionStorage.setItem('usuario_sessao', JSON.stringify(usuariosPermitidos[userIn]));
         localStorage.setItem('usuario_logado', userIn);
+        registrarAtividade(userIn, { ultimoAcesso: new Date().toISOString() });
         
         window.location.href = 'dashboard.html';
     } else {
@@ -834,10 +843,11 @@ function renderDashboardEInsights() {
     if (lowStockList) {
         lowStockList.innerHTML = "";
         let contagemBaixoStock = 0;
+        const limiteBaixoStock = getConfigUsuario().limiteBaixoStock;
         const iconColors = ["bg-danger-icon", "bg-warning-icon", "bg-info-icon"];
 
         produtos.forEach(p => {
-            if(p.stock <= 3) {
+            if(p.stock <= limiteBaixoStock) {
                 let classeCor = iconColors[contagemBaixoStock % iconColors.length];
                 contagemBaixoStock++;
                 
@@ -929,6 +939,12 @@ function renderRelatorios() {
     const tbody = document.getElementById('sales-report-table-body');
     if (!tbody || !filterInput) return;
 
+    const mostrarLucro = getConfigUsuario().mostrarLucroRelatorios !== false;
+    const lucroCard = document.getElementById('rep-lucro-count')?.closest('.badge');
+    const lucroHeader = tbody.closest('table')?.querySelector('thead th:last-child');
+    if (lucroCard) lucroCard.hidden = !mostrarLucro;
+    if (lucroHeader) lucroHeader.hidden = !mostrarLucro;
+
     const filtroSelecionado = filterInput.value;
     tbody.innerHTML = "";
 
@@ -988,7 +1004,7 @@ function renderRelatorios() {
                     <td>${v.produto}</td>
                     <td>${v.quantidade}</td>
                     <td><strong>${v.total.toLocaleString('pt-PT')} Kz</strong></td>
-                    <td class="text-green"><strong>${lucroItem.toLocaleString('pt-PT')} Kz</strong></td>
+                    ${mostrarLucro ? `<td class="text-green report-profit-column"><strong>${lucroItem.toLocaleString('pt-PT')} Kz</strong></td>` : ""}
                 </tr>
             `;
         }
@@ -999,7 +1015,7 @@ function renderRelatorios() {
     document.getElementById('rep-lucro-count').innerText = lucroTotal.toLocaleString('pt-PT') + " Kz";
 
     if (totalTransacoesCount === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding: 20px;">Nenhum registo de venda encontrado para o período selecionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${mostrarLucro ? 6 : 5}" style="text-align:center; color:#94a3b8; padding: 20px;">Nenhum registo de venda encontrado para o período selecionado.</td></tr>`;
     }
 }
 
@@ -1072,7 +1088,7 @@ function addIban() {
     const numero = numeroInput.value.trim();
 
     if (!banco || !numero) {
-        alert("Preencha o Nome do Banco e o IBAN!");
+        mostrarToastConfig("Preencha o Nome do Banco e o IBAN.", "error");
         return;
     }
 
@@ -1085,6 +1101,7 @@ function addIban() {
     bancoInput.value = "";
     numeroInput.value = "";
     updateIbanDisplays();
+    mostrarToastConfig("IBAN adicionado com sucesso.");
 }
 
 function removeIban(index) {
@@ -1118,7 +1135,8 @@ const traducoesSmartGest = {
         labelModo: "Modo",
         labelIdioma: "Idioma",
         btnGuardarConfig: "Guardar Configurações",
-        msgConfigSalva: "Definições guardadas com sucesso!"
+        msgConfigSalva: "Definições guardadas com sucesso!",
+        msgSegurancaSalva: "Senha atualizada com sucesso!"
     },
     en: {
         tituloConfig: "System Settings",
@@ -1126,16 +1144,338 @@ const traducoesSmartGest = {
         labelModo: "Mode",
         labelIdioma: "Language",
         btnGuardarConfig: "Save Settings",
-        msgConfigSalva: "Settings saved successfully!"
+        msgConfigSalva: "Settings saved successfully!",
+        msgSegurancaSalva: "Password updated successfully!"
     }
 };
 
+const traducoesTextoPtEn = {
+    "Início": "Home",
+    "Recursos": "Features",
+    "Sistema": "System",
+    "Desenvolvedores": "Developers",
+    "Suporte": "Support",
+    "Criar Conta": "Create Account",
+    "Produtos": "Products",
+    "Vendas": "Sales",
+    "Clientes": "Customers",
+    "Relatórios": "Reports",
+    "Definições": "Settings",
+    "Rede Cooperativa": "Cooperative Network",
+    "Ajuda": "Help",
+    "Perfil": "Profile",
+    "Voltar": "Back",
+    "Sair": "Log out",
+    "Definições Gerais": "General Settings",
+    "Sair do Sistema": "Log out",
+    "Definições do Sistema": "System Settings",
+    "Configure o comportamento básico da sua plataforma de vendas.": "Configure the basic behavior of your sales platform.",
+    "Preferências Gerais": "General Preferences",
+    "Segurança da Conta": "Account Security",
+    "Atualize a sua palavra-passe e proteja o acesso à conta.": "Update your password and protect access to your account.",
+    "Modo": "Mode",
+    "Idioma": "Language",
+    "Padrão": "Default",
+    "Senha Atual": "Current Password",
+    "Nova Senha": "New Password",
+    "Confirmar Nova Senha": "Confirm New Password",
+    "Introduza a senha atual": "Enter your current password",
+    "Introduza a nova senha": "Enter a new password",
+    "Repita a nova senha": "Confirm the new password",
+    "Guardar Segurança": "Save Security",
+    "Bloquear Sessão": "Lock Session",
+    "Limite de alerta de baixo estoque (unidades)": "Low-stock alert threshold (units)",
+    "Exibir lucro nos relatórios": "Show profit in reports",
+    "Registo da última alteração/acesso": "Last change/access record",
+    "Dados e Backup Local": "Local Data and Backup",
+    "Exportar dados do utilizador (JSON)": "Export user data (JSON)",
+    "Limpar dados locais do utilizador": "Clear user's local data",
+    "SMARTGEST - Registar Venda": "SMARTGEST - Register Sale",
+    "SMARTGEST - Login": "SMARTGEST - Login",
+    "SmartGest - Gestão Inteligente": "SmartGest - Business Management",
+    "SMARTGEST - Definições": "SMARTGEST - Settings",
+    "SMARTGEST - Dashboard": "SMARTGEST - Dashboard",
+    "SMARTGEST - Gestão de Clientes": "SMARTGEST - Customer Management",
+    "SMARTGEST - Ajuda & Suporte": "SMARTGEST - Help & Support",
+    "SMARTGEST - Relatórios": "SMARTGEST - Reports",
+    "SMARTGEST - Gestão de Produtos": "SMARTGEST - Product Management",
+    "SMARTGEST - Perfil": "SMARTGEST - Profile",
+    "Gestão de Produtos": "Product Management",
+    "Novo Produto": "New Product",
+    "Nome do Produto": "Product Name",
+    "Lucro (Kz)": "Profit (Kz)",
+    "Calculado automaticamente": "Calculated automatically",
+    "Preço de Custo (Kz)": "Cost Price (Kz)",
+    "Preço de Venda (Kz)": "Sale Price (Kz)",
+    "Quantidade Stock": "Stock Quantity",
+    "Guardar Produto": "Save Product",
+    "Pesquisar produto por nome...": "Search products by name...",
+    "PRODUTO": "PRODUCT",
+    "CUSTO BASE": "BASE COST",
+    "PREÇO VENDA": "SALE PRICE",
+    "LUCRO": "PROFIT",
+    "STOCK": "STOCK",
+    "AÇÕES": "ACTIONS",
+    "Novo Cliente": "New Customer",
+    "Nome Completo": "Full Name",
+    "Telefone": "Phone",
+    "Pesquisar cliente...": "Search customers...",
+    "Guardar Cliente": "Save Customer",
+    "Nome do Usuário": "Username",
+    "Administrador da Conta": "Account Administrator",
+    "Os Meus IBANs": "My IBANs",
+    "Gerir Meus IBANs": "Manage My IBANs",
+    "IBANs Registados:": "Registered IBANs:",
+    "Nome do Banco": "Bank Name",
+    "IBAN": "IBAN",
+    "SUBTOTAL DO ITEM": "ITEM SUBTOTAL",
+    "TOTAL DA VENDA": "SALE TOTAL",
+    "Qtd": "Qty",
+    "Preço Unit.": "Unit Price",
+    "Subtotal": "Subtotal",
+    "Ação": "Action",
+    "Vender": "Sell",
+    "Mais": "More",
+    "Dica do dia": "Tip of the day",
+    "Produtos com pouco stock": "Low-stock products",
+    "Ver todos": "View all",
+    "Todo o inventário está seguro!": "All inventory is healthy!",
+    "Histórico Total Acumulado": "All-time History",
+    "Registo Discriminado de Vendas": "Detailed Sales Record",
+    "Histórico Geral de Transações": "General Transaction History",
+    "Vendas Concluídas": "Completed Sales",
+    "DATA/HORA": "DATE/TIME",
+    "CLIENTE": "CUSTOMER",
+    "QTD": "QTY",
+    "TOTAL VENDA": "SALE TOTAL",
+    "LUCRO ITEM": "ITEM PROFIT",
+    "Nenhum registo de venda encontrado para o período selecionado.": "No sales found for the selected period.",
+    "Guardar Configurações": "Save Settings",
+    "Definições guardadas com sucesso!": "Settings saved successfully!",
+    "Senha atualizada com sucesso!": "Password updated successfully!",
+    "Dados locais exportados com sucesso.": "Local data exported successfully.",
+    "Dados locais limpos. A página será atualizada.": "Local data cleared. The page will reload.",
+    "Preencha o Nome do Banco e o IBAN.": "Enter the bank name and IBAN.",
+    "IBAN adicionado com sucesso.": "IBAN added successfully.",
+    "Português (Padrão)": "Portuguese (Default)",
+    "Ex: Arroz 5kg": "E.g. 5kg rice",
+    "Ex: Ana Paula": "E.g. Ana Paula",
+    "Ex: 923456789": "E.g. 923456789",
+    "Ex: 1800": "E.g. 1800",
+    "Ex: 2500": "E.g. 2500",
+    "Ex: 10": "E.g. 10",
+    "Ex: BAI, BFA, BIC...": "E.g. BAI, BFA, BIC...",
+    "AO06 0000...": "AO06 0000...",
+    "Pesquisar por distribuidor, produto ou serviço...": "Search by distributor, product or service...",
+    "Utilizador": "Username",
+    "Palavra-passe": "Password",
+    "ENTRAR": "LOG IN",
+    "Registar Venda": "Register Sale",
+    "Novo": "New",
+    "Detalhes da Nova Venda": "New Sale Details",
+    "Tipo de Comprador": "Buyer Type",
+    "Cliente": "Customer",
+    "Produto": "Product",
+    "Quantidade": "Quantity",
+    "Preço Unitário": "Unit Price",
+    "Itens da Venda Atual": "Current Sale Items",
+    "Cancelar": "Cancel",
+    "Finalizar Venda": "Complete Sale",
+    "Gestão de Clientes": "Customer Management",
+    "Adicionar Novo Cliente": "Add New Customer",
+    "Editar Cliente": "Edit Customer",
+    "Eliminar Cliente?": "Delete Customer?",
+    "Eliminar Produto?": "Delete Product?",
+    "Dashboard": "Dashboard",
+    "Registe sempre as suas vendas para saber exatamente quanto está a ganhar e controlar melhor o fluxo.": "Always record your sales to track earnings and cash flow.",
+    "Vendas dos últimos 7 dias": "Sales in the last 7 days",
+    "Pico da semana:": "Weekly peak:",
+    "Vendas de Hoje": "Today's Sales",
+    "Receita de Hoje": "Today's Revenue",
+    "Total de vendas": "Total sales",
+    "Total ganho": "Total earned",
+    "Produtos registados": "Registered products",
+    "Total de clientes": "Total customers",
+    "Tá tudo em Dia?": "Everything up to date?",
+    "Aqui está o resumo do seu negócio hoje.": "Here is your business summary for today.",
+    "Painel Analítico & Relatórios": "Analytics & Reports",
+    "Todo o Histórico": "All History",
+    "Mês:": "Month:",
+    "SMARTGEST | Relatório de Vendas": "SMARTGEST | Sales Report",
+    "DOCUMENTO ANALÍTICO": "ANALYTICAL DOCUMENT",
+    "Janeiro": "January",
+    "Fevereiro": "February",
+    "Março": "March",
+    "Abril": "April",
+    "Maio": "May",
+    "Junho": "June",
+    "Julho": "July",
+    "Agosto": "August",
+    "Setembro": "September",
+    "Outubro": "October",
+    "Novembro": "November",
+    "Dezembro": "December",
+    "Transações": "Transactions",
+    "Faturação Mensal (Bruto)": "Monthly Revenue (Gross)",
+    "Lucro Líquido Real": "Net Profit",
+    "Gestão Turbinada": "Boosted Management",
+    "para o teu Negócio": "for your Business",
+    "Porquê escolher o SmartGest?": "Why choose SmartGest?",
+    "Controlo de Inventário": "Inventory Control",
+    "Faturação Rápida": "Fast Invoicing",
+    "Relatórios Dinâmicos": "Dynamic Reports",
+    "Desenvolvido para impulsionar a economia local": "Designed to boost the local economy",
+    "Equipa de Desenvolvimento": "Development Team",
+    "Precisa de Ajuda ou Suporte?": "Need Help or Support?",
+    "Canais de Atendimento": "Support Channels",
+    "Envie-nos uma Mensagem": "Send Us a Message",
+    "Ajuda & Suporte Técnico": "Help & Technical Support",
+    "ChatBot de IA": "AI Chatbot",
+    "Telemóvel": "Mobile Phone",
+    "Assunto": "Subject",
+    "Selecione uma opção...": "Select an option...",
+    "Dúvida sobre o Sistema": "System Question",
+    "Reportar um Bug/Problema": "Report a Bug/Problem",
+    "Parceria / Rede Cooperativa": "Partnership / Cooperative Network",
+    "Outro Assunto": "Other",
+    "Como podemos ajudar?": "How can we help?",
+    "Precisas de assistência ou encontraste algum problema?": "Do you need assistance or have you found a problem?",
+    "O nosso suporte técnico está pronto para te ajudar a configurar a plataforma, tirar dúvidas ou resolver anomalias operacionais no sistema.": "Our technical support team can help configure the platform, answer questions, and resolve operational issues.",
+    "Terminal Telefónico": "Telephone",
+    "Correio Eletrónico": "Email",
+    "Opções SmartGest": "SmartGest Options",
+    "Mercado de Fornecedores & Parceiros": "Supplier & Partner Marketplace",
+    "Vitrine Comunitária - Rede Cooperativa": "Community Showcase - Cooperative Network",
+    "Vaquinha - Compra Conjunta": "Group Fund - Joint Purchase",
+    "Proximidade Local - Rede Cooperativa": "Local Connections - Cooperative Network",
+    "Mercado de Fornecedores - Rede Cooperativa": "Supplier Marketplace - Cooperative Network",
+    "Custos Partilhados - Rede Cooperativa": "Shared Costs - Cooperative Network",
+    "Rede Cooperativa - Inovação": "Cooperative Network - Innovation",
+    "Registo": "Registration",
+    "Adicionar": "Add",
+    "Eliminar": "Delete",
+    "Em desenvolvimento": "Under development",
+    "Todos os direitos reservados para": "All rights reserved to",
+    "Portal de Ajuda": "Help Center",
+    "Redefinir": "Reset",
+    "Resultado de": "Result for",
+    "Eficiência & Inovação": "Efficiency & Innovation",
+    "Entrar no Sistema": "Enter the System",
+    "O controlo total da tua empresa de forma simples e intuitiva. Automatiza as tuas vendas, monitoriza o stock real, gera relatórios financeiros num piscar de olhos e navegue na Rede Cooperativa.": "Simple, intuitive control of your business. Automate sales, monitor stock, generate financial reports instantly, and use the Cooperative Network.",
+    "Uma arquitetura pensada para a realidade e crescimento do mercado nacional.": "An architecture designed for the needs and growth of the local market.",
+    "Evita ruturas de stock com avisos automáticos de quantidades críticas e atualizações em tempo real.": "Prevent stock shortages with automatic low-stock alerts and real-time updates.",
+    "Regista vendas instantaneamente, seleciona clientes e calcula margens de lucro sem complicações.": "Record sales instantly, select customers, and calculate profits with ease.",
+    "Visualiza o gráfico de faturamento da tua semana, analisa os lucros líquidos mensalmente e realiza download do Relatório.": "View weekly revenue charts, analyze monthly net profit, and download reports.",
+    "Uma funcionalidade nunca visto. Encontre fornecedores e parceiros confiáveis, realização de compra conjunta (Vaquinha) e muito mais.": "Find reliable suppliers and partners, organize group purchases, and more.",
+    "Sabemos o quão dinâmico é o comércio e a gestão de infraestruturas. Por isso, criámos uma ferramenta adaptável, que suporta dados isolados por utilizador, múltiplos registos de IBAN bancários locais e uma interface limpa que corre perfeitamente em qualquer dispositivo, e sem esquecer da inovação que nenhum outro sistema possui, uma REDE COOPERATIVA, onde podes encontrar fornecedores confiáveis, realizar compras conjuntas (Vaquinha) e outras funcionalidades essencias para o teu negócio.": "We understand the changing needs of local commerce. SmartGest supports user-isolated data, multiple local bank accounts, and a responsive interface, alongside a Cooperative Network for finding suppliers and organizing group purchases.",
+    "Uma ferramenta pensada para ajudar o teu negócio a crescer.": "A tool designed to help your business grow.",
+    "Olá,": "Hello,",
+    "! Tá tudo em Dia?": "! Everything up to date?",
+    "Escala máxima: Dinâmica": "Maximum scale: Dynamic",
+    "Seg": "Mon",
+    "Ter": "Tue",
+    "Qua": "Wed",
+    "Qui": "Thu",
+    "Sex": "Fri",
+    "Sáb": "Sat",
+    "Dom": "Sun",
+    "Cliente Registado": "Registered Customer",
+    "Consumidor Avulso": "Walk-in Customer",
+    "ADICIONAR PRODUTO": "ADD PRODUCT",
+    "Nenhum produto adicionado ainda.": "No products added yet.",
+    "FINALIZAR VENDA": "COMPLETE SALE",
+    "NOME": "NAME",
+    "TELEFONE": "PHONE",
+    "Indica um limite de estoque válido.": "Enter a valid stock threshold.",
+    "O limite de estoque deve ser um número inteiro igual ou superior a zero.": "The stock threshold must be a non-negative whole number.",
+    "Não foi possível identificar a conta atual.": "Could not identify the current account.",
+    "Preencha todos os campos de senha.": "Complete all password fields.",
+    "A senha atual está incorreta.": "The current password is incorrect.",
+    "A nova senha e a confirmação não coincidem.": "The new password and confirmation do not match.",
+    "A nova senha deve ser diferente da senha atual.": "The new password must differ from the current password."
+};
+const traducoesTextoEnPt = Object.fromEntries(
+    Object.entries(traducoesTextoPtEn).map(([portugues, ingles]) => [ingles, portugues])
+);
+
+let idiomaInterfaceAtual = "pt";
+let observadorIdiomaInterface = null;
+
+function traduzirTextoInterface(no, idioma) {
+    if (no.nodeType !== Node.TEXT_NODE || !no.nodeValue.trim()) return;
+    if (no.parentElement && no.parentElement.closest('script, style')) return;
+
+    const texto = no.nodeValue.trim().replace(/\s+/g, " ");
+    const dicionario = idioma === "en" ? traducoesTextoPtEn : traducoesTextoEnPt;
+    let traducao = dicionario[texto];
+
+    if (!traducao && idioma === "en") {
+        const totalProdutos = texto.match(/^Total de produtos: (\d+)$/);
+        const produtosEncontrados = texto.match(/^Produtos encontrados: (\d+)$/);
+        const unidades = texto.match(/^(\d+) unidades?$/);
+        const analiseMensal = texto.match(/^Análise Mensal do Mês de (.+)$/);
+        if (totalProdutos) traducao = `Total products: ${totalProdutos[1]}`;
+        else if (produtosEncontrados) traducao = `Products found: ${produtosEncontrados[1]}`;
+        else if (unidades) traducao = `${unidades[1]} unit${unidades[1] === "1" ? "" : "s"}`;
+        else if (analiseMensal) traducao = `Monthly analysis for ${traducoesTextoPtEn[analiseMensal[1]] || analiseMensal[1]}`;
+    } else if (!traducao && idioma === "pt") {
+        const totalProdutos = texto.match(/^Total products: (\d+)$/);
+        const produtosEncontrados = texto.match(/^Products found: (\d+)$/);
+        const unidades = texto.match(/^(\d+) units?$/);
+        const analiseMensal = texto.match(/^Monthly analysis for (.+)$/);
+        if (totalProdutos) traducao = `Total de produtos: ${totalProdutos[1]}`;
+        else if (produtosEncontrados) traducao = `Produtos encontrados: ${produtosEncontrados[1]}`;
+        else if (unidades) traducao = `${unidades[1]} unidade${unidades[1] === "1" ? "" : "s"}`;
+        else if (analiseMensal) traducao = `Análise Mensal do Mês de ${traducoesTextoEnPt[analiseMensal[1]] || analiseMensal[1]}`;
+    }
+
+    if (traducao) {
+        const espacoInicial = no.nodeValue.match(/^\s*/)[0];
+        const espacoFinal = no.nodeValue.match(/\s*$/)[0];
+        no.nodeValue = `${espacoInicial}${traducao}${espacoFinal}`;
+    }
+}
+
+function traduzirSubarvoreInterface(raiz, idioma) {
+    if (raiz.nodeType === Node.TEXT_NODE) {
+        traduzirTextoInterface(raiz, idioma);
+        return;
+    }
+
+    if (raiz.nodeType !== Node.ELEMENT_NODE && raiz !== document) return;
+    const walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+    let no;
+    while ((no = walker.nextNode())) traduzirTextoInterface(no, idioma);
+
+    if (raiz.querySelectorAll) {
+        raiz.querySelectorAll('[placeholder], [title], [aria-label], [alt]').forEach(elemento => {
+            ['placeholder', 'title', 'aria-label', 'alt'].forEach(atributo => {
+                const valor = elemento.getAttribute(atributo);
+                if (!valor) return;
+                const dicionario = idioma === "en" ? traducoesTextoPtEn : traducoesTextoEnPt;
+                if (dicionario[valor]) elemento.setAttribute(atributo, dicionario[valor]);
+            });
+        });
+    }
+}
+
 function getConfigUsuario() {
     const usuario = getUsuarioAtivo();
-    return JSON.parse(localStorage.getItem(`smartgest_config_${usuario}`)) || {
+    const configSalva = JSON.parse(localStorage.getItem(`smartgest_config_${usuario}`)) || {};
+    const config = {
         modo: "padrao",
-        idioma: "pt"
+        idioma: "pt",
+        limiteBaixoStock: 3,
+        mostrarLucroRelatorios: true,
+        ...configSalva
     };
+
+    if (!["padrao", "white", "dark"].includes(config.modo)) config.modo = "padrao";
+    if (!["pt", "en"].includes(config.idioma)) config.idioma = "pt";
+    const limite = Number(config.limiteBaixoStock);
+    config.limiteBaixoStock = Number.isInteger(limite) && limite >= 0 ? limite : 3;
+    config.mostrarLucroRelatorios = config.mostrarLucroRelatorios !== false;
+    return config;
 }
 
 function aplicarModoVisual(modo) {
@@ -1148,19 +1488,28 @@ function aplicarModoVisual(modo) {
 }
 
 function aplicarIdiomaInterface(idioma) {
-    const dict = traducoesSmartGest[idioma] || traducoesSmartGest.pt;
+    idiomaInterfaceAtual = traducoesSmartGest[idioma] ? idioma : "pt";
+    document.documentElement.lang = idiomaInterfaceAtual === "en" ? "en" : "pt-PT";
+    const dicionario = idiomaInterfaceAtual === "en" ? traducoesTextoPtEn : traducoesTextoEnPt;
+    if (dicionario[document.title]) document.title = dicionario[document.title];
+    traduzirSubarvoreInterface(document.body, idiomaInterfaceAtual);
 
-    const h2Config = document.querySelector("#tab-configuracoes  .section-header h2");
-    const pConfig = document.querySelector("#tab-configuracoes .form-card p");
-    const lblModo = document.querySelector('label[for="config-modo"]');
-    const lblIdioma = document.querySelector('label[for="config-idioma"]');
-    const btnGuardar = document.querySelector('#tab-configuracoes button[onclick="salvarConfiguracoes()"]');
-
-    if (h2Config) h2Config.innerHTML = `<i class="fa-solid fa-gear text-blue"></i> ${dict.tituloConfig}`;
-    if (pConfig) pConfig.innerText = dict.subtituloConfig;
-    if (lblModo) lblModo.innerText = dict.labelModo;
-    if (lblIdioma) lblIdioma.innerText = dict.labelIdioma;
-    if (btnGuardar) btnGuardar.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> ${dict.btnGuardarConfig}`;
+    if (!observadorIdiomaInterface && document.body) {
+        observadorIdiomaInterface = new MutationObserver(mudancas => {
+            mudancas.forEach(mudanca => {
+                if (mudanca.type === "characterData") {
+                    traduzirTextoInterface(mudanca.target, idiomaInterfaceAtual);
+                } else {
+                    mudanca.addedNodes.forEach(no => traduzirSubarvoreInterface(no, idiomaInterfaceAtual));
+                }
+            });
+        });
+        observadorIdiomaInterface.observe(document.body, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+    }
 }
 
 function aplicarConfiguracoesSalvas() {
@@ -1170,17 +1519,22 @@ function aplicarConfiguracoesSalvas() {
 
     const selectModo = document.getElementById("config-modo");
     const selectIdioma = document.getElementById("config-idioma");
+    const limiteInput = document.getElementById("config-limite-stock");
+    const mostrarLucroInput = document.getElementById("config-mostrar-lucro");
 
     if (selectModo) selectModo.value = cfg.modo;
     if (selectIdioma) selectIdioma.value = cfg.idioma;
+    if (limiteInput) limiteInput.value = cfg.limiteBaixoStock;
+    if (mostrarLucroInput) mostrarLucroInput.checked = cfg.mostrarLucroRelatorios;
+    renderRegistoAtividade();
 }
 
-function mostrarToastConfig(mensagem) {
+function mostrarToastConfig(mensagem, tipo = "success") {
     const toast = document.createElement('div');
     toast.style.position = 'fixed';
     toast.style.top = '20px';
     toast.style.right = '20px';
-    toast.style.backgroundColor = '#10b981';
+    toast.style.backgroundColor = tipo === "error" ? '#ef4444' : '#10b981';
     toast.style.color = '#ffffff';
     toast.style.padding = '12px 24px';
     toast.style.borderRadius = '8px';
@@ -1193,7 +1547,8 @@ function mostrarToastConfig(mensagem) {
     toast.style.gap = '8px';
     toast.style.transition = 'all 0.3s ease';
 
-    toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${mensagem}`;
+    const icone = tipo === "error" ? "fa-circle-exclamation" : "fa-circle-check";
+    toast.innerHTML = `<i class="fa-solid ${icone}"></i> ${mensagem}`;
     document.body.appendChild(toast);
 
     setTimeout(() => {
@@ -1205,24 +1560,184 @@ function mostrarToastConfig(mensagem) {
 
 function salvarConfiguracoes() {
     const usuario = getUsuarioAtivo();
-    const modo = document.getElementById("config-modo")?.value || "padrao";
-    const idioma = document.getElementById("config-idioma")?.value || "pt";
+    const configAtual = getConfigUsuario();
+    const limiteInput = document.getElementById("config-limite-stock");
+    if (limiteInput && limiteInput.value.trim() === "") {
+        mostrarToastConfig("Indica um limite de estoque válido.", "error");
+        return;
+    }
 
-    const novaConfig = { modo, idioma };
+    const limiteBaixoStock = limiteInput ? Number(limiteInput.value) : configAtual.limiteBaixoStock;
+    if (!Number.isInteger(limiteBaixoStock) || limiteBaixoStock < 0) {
+        mostrarToastConfig("O limite de estoque deve ser um número inteiro igual ou superior a zero.", "error");
+        return;
+    }
+
+    const modo = document.getElementById("config-modo")?.value || configAtual.modo;
+    const idioma = document.getElementById("config-idioma")?.value || configAtual.idioma;
+    const mostrarLucroInput = document.getElementById("config-mostrar-lucro");
+
+    const novaConfig = {
+        ...configAtual,
+        modo,
+        idioma,
+        limiteBaixoStock,
+        mostrarLucroRelatorios: mostrarLucroInput
+            ? mostrarLucroInput.checked
+            : configAtual.mostrarLucroRelatorios
+    };
     localStorage.setItem(`smartgest_config_${usuario}`, JSON.stringify(novaConfig));
+    registrarAtividade(usuario, { ultimaAlteracaoConfiguracoes: new Date().toISOString() });
 
     aplicarModoVisual(modo);
     aplicarIdiomaInterface(idioma);
+    renderRegistoAtividade();
+    renderRelatorios();
 
     const dict = traducoesSmartGest[idioma] || traducoesSmartGest.pt;
     mostrarToastConfig(dict.msgConfigSalva);
 }
 
+function getRegistoAtividade(usuario = getUsuarioAtivo()) {
+    return JSON.parse(localStorage.getItem(`smartgest_registo_${usuario}`)) || {};
+}
 
-// Executa a atualização automaticamente sempre que o dashboard.html terminar de carregar o DOM
-document.addEventListener("DOMContentLoaded", function() {
-    // Verifica se os elementos do dashboard estão presentes na página ativa
-    if (document.getElementById('dash-receita-total') || document.getElementById('dash-vendas-qtd')) {
-        renderizarMetricasDashboard();
+function registrarAtividade(usuario, alteracoes) {
+    const registo = { ...getRegistoAtividade(usuario), ...alteracoes };
+    localStorage.setItem(`smartgest_registo_${usuario}`, JSON.stringify(registo));
+    renderRegistoAtividade();
+}
+
+function renderRegistoAtividade() {
+    const elemento = document.getElementById("config-registo-atividade");
+    if (!elemento) return;
+
+    const registo = getRegistoAtividade();
+    const formatarData = data => data
+        ? new Date(data).toLocaleString(idiomaInterfaceAtual === "en" ? "en-GB" : "pt-PT")
+        : "—";
+    elemento.textContent = `${idiomaInterfaceAtual === "en" ? "Last settings change" : "Última alteração das definições"}: ${formatarData(registo.ultimaAlteracaoConfiguracoes)} | ${idiomaInterfaceAtual === "en" ? "Last access" : "Último acesso"}: ${formatarData(registo.ultimoAcesso)}`;
+}
+
+function guardarSegurancaConta() {
+    const usuario = getUsuarioAtivo();
+    const conta = usuariosPermitidos[usuario];
+    const senhaAtual = document.getElementById("senha-atual").value;
+    const novaSenha = document.getElementById("nova-senha").value;
+    const confirmarSenha = document.getElementById("confirmar-senha").value;
+    const senhaGuardada = localStorage.getItem(`smartgest_seguranca_${usuario}`);
+
+    if (!conta) {
+        mostrarToastConfig("Não foi possível identificar a conta atual.", "error");
+        return;
     }
-});
+
+    if (senhaGuardada) conta.senha = senhaGuardada;
+
+    if (!senhaAtual || !novaSenha || !confirmarSenha) {
+        mostrarToastConfig("Preencha todos os campos de senha.", "error");
+        return;
+    }
+
+    if (senhaAtual !== conta.senha) {
+        mostrarToastConfig("A senha atual está incorreta.", "error");
+        return;
+    }
+
+    if (novaSenha !== confirmarSenha) {
+        mostrarToastConfig("A nova senha e a confirmação não coincidem.", "error");
+        return;
+    }
+
+    if (novaSenha === senhaAtual) {
+        mostrarToastConfig("A nova senha deve ser diferente da senha atual.", "error");
+        return;
+    }
+
+    localStorage.setItem(`smartgest_seguranca_${usuario}`, novaSenha);
+    conta.senha = novaSenha;
+    sessionStorage.setItem("usuario_sessao", JSON.stringify(conta));
+    registrarAtividade(usuario, { ultimaAlteracaoSenha: new Date().toISOString() });
+
+    document.getElementById("senha-atual").value = "";
+    document.getElementById("nova-senha").value = "";
+    document.getElementById("confirmar-senha").value = "";
+    mostrarToastConfig(traducoesSmartGest[idiomaInterfaceAtual].msgSegurancaSalva);
+}
+
+function bloquearSessao() {
+    handleLogout();
+}
+
+function exportarDadosUsuario() {
+    const usuario = getUsuarioAtivo();
+    const backup = {
+        usuario,
+        exportadoEm: new Date().toISOString(),
+        produtos,
+        clientes,
+        vendas,
+        ibans: getIbans(),
+        preferencias: getConfigUsuario()
+    };
+    const ficheiro = new Blob([JSON.stringify(backup, null, 2)], {
+        type: "application/json;charset=utf-8"
+    });
+    const url = URL.createObjectURL(ficheiro);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `smartgest-backup-${usuario}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    mostrarToastConfig("Dados locais exportados com sucesso.");
+}
+
+function limparDadosLocaisUsuario() {
+    const usuario = getUsuarioAtivo();
+    const primeiraConfirmacao = window.confirm(
+        idiomaInterfaceAtual === "en"
+            ? "This will delete this account's local products, customers, sales, IBANs and preferences. Continue?"
+            : "Isto vai apagar os produtos, clientes, vendas, IBANs e preferências locais desta conta. Continuar?"
+    );
+    if (!primeiraConfirmacao) return;
+
+    const segundaConfirmacao = window.confirm(
+        idiomaInterfaceAtual === "en"
+            ? "Confirm again: this cannot be undone and also removes the locally changed password."
+            : "Confirma novamente: esta ação não pode ser desfeita e também remove a senha alterada localmente."
+    );
+    if (!segundaConfirmacao) return;
+
+    [
+        `vendas_produtos_${usuario}`,
+        `vendas_clientes_${usuario}`,
+        `vendas_historico_${usuario}`,
+        `ibans_${usuario}`,
+        `smartgest_config_${usuario}`,
+        `smartgest_seguranca_${usuario}`,
+        `smartgest_registo_${usuario}`
+    ].forEach(chave => localStorage.removeItem(chave));
+
+    localStorage.setItem(`vendas_produtos_${usuario}`, "[]");
+    localStorage.setItem(`vendas_clientes_${usuario}`, "[]");
+    localStorage.setItem(`vendas_historico_${usuario}`, "[]");
+    localStorage.setItem(`ibans_${usuario}`, "[]");
+    produtos = [];
+    clientes = [];
+    vendas = [];
+
+    if (usuariosPermitidos[usuario] && senhasPadraoUsuarios[usuario]) {
+        usuariosPermitidos[usuario].senha = senhasPadraoUsuarios[usuario];
+        sessionStorage.setItem("usuario_sessao", JSON.stringify(usuariosPermitidos[usuario]));
+    }
+    const agora = new Date().toISOString();
+    registrarAtividade(usuario, {
+        ultimaLimpezaLocal: agora,
+        ultimaAlteracaoConfiguracoes: agora,
+        ultimoAcesso: agora
+    });
+    mostrarToastConfig("Dados locais limpos. A página será atualizada.");
+    setTimeout(() => window.location.reload(), 1600);
+}

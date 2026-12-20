@@ -9,6 +9,70 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style/drawer.css">
     <link rel="shortcut icon" href="image/logo_smartgest.svg" type="image/x-icon">
+    <style>
+        .faq-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+        .faq-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 14px 16px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .faq-body {
+            display: none;
+            padding: 0 16px 14px;
+            color: #475569;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .faq-item.open .faq-body { display: block; }
+        .faq-item.open .faq-btn i { transform: rotate(180deg); }
+        .chat-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+        .chat-log {
+            max-height: 210px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .chat-msg {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            max-width: 85%;
+        }
+        .chat-bot { background: #e0f2fe; color: #0f172a; align-self: flex-start; }
+        .chat-user { background: #2563eb; color: #fff; align-self: flex-end; }
+        .chat-row { display: flex; gap: 8px; }
+        .chat-row input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        body.dark-mode .faq-item,
+        body.dark-mode .chat-box { background: #0f172a; border-color: #334155; }
+        body.dark-mode .faq-btn { color: #f8fafc; }
+        body.dark-mode .faq-body { color: #cbd5e1; }
+    </style>
 </head>
 
 <body>
@@ -27,11 +91,9 @@
                 <a href="produtos.html" class="menu-item"><i class="fa-solid fa-box"></i> Produtos</a>
                 <a href="vendas.html" class="menu-item"><i class="fa-solid fa-cart-shopping"></i> Vendas</a>
                 <a href="clientes.html" class="menu-item"><i class="fa-solid fa-users"></i> Clientes</a>
-                <a href="relatorios.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i>
-                    Relatórios</a>
+                <a href="relatorios.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Relatórios</a>
                 <a href="definicoes.html" class="menu-item"><i class="fa-solid fa-gear"></i> Definições</a>
-                <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i>
-                    Rede Cooperativa</a>
+                <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="ajuda.html" class="menu-item active"><i class="fa-solid fa-circle-question"></i> Ajuda</a>
                 <a href="perfil.html" class="menu-item"><i class="fa-solid fa-user"></i> Perfil</a>
             </nav>
@@ -42,12 +104,11 @@
 
         <main class="main-content animacao-entrada">
 
-            <!-- <header class="top-header">
+            <header class="top-header">
                 <div class="user-profile-wrapper">
                     <div class="user-profile" onclick="toggleProfileDropdown(event)">
                         <div class="avatar" id="user-avatar">U</div>
                     </div>
-
                     <div id="profile-dropdown-menu" class="profile-dropdown">
                         <div class="dropdown-header">
                             <p class="dropdown-user-title" id="dropdown-user-name">Nome do Usuário</p>
@@ -55,11 +116,9 @@
                         </div>
                         <div class="dropdown-divider"></div>
                         <div class="iban-section">
-                            <p class="iban-title"
-                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <p class="iban-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <span><i class="fa-solid fa-credit-card text-blue"></i> Os Meus IBANs</span>
-                                <button onclick="openIbanManager(event)"
-                                    style="background: none; border: none; color: #3b82f6; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
+                                <button onclick="openIbanManager(event)" style="background: none; border: none; color: #3b82f6; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
                                     <i class="fa-solid fa-pen-to-square"></i> Gerir
                                 </button>
                             </p>
@@ -67,99 +126,84 @@
                         </div>
                     </div>
                 </div>
-            </header> -->
+            </header>
 
-            <section id="tab-ajuda" class="tab-content">
+            <section id="tab-ajuda-suporte" class="tab-content">
                 <div class="section-header">
                     <h2><i class="fa-solid fa-circle-question text-blue"></i> Ajuda & Suporte Técnico</h2>
                 </div>
 
                 <div class="form-card" style="margin: 0 auto; border-left: 4px solid #3b82f6;">
-                    <h4 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 10px;">
                         Precisas de assistência ou encontraste algum problema?
                     </h4>
-                    <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
-                        O nosso suporte técnico está pronto para te ajudar a configurar a plataforma, tirar dúvidas ou
-                        resolver anomalias operacionais no sistema.
+                    <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px;">
+                        Canais diretos de suporte operacional do SmartGest.
                     </p>
 
-                    <div
-                        style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 16px;">
-                        <div
-                            style="background-color: #dcfce7; color: #15803d; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
+                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px;">
+                        <div style="background-color: #dcfce7; color: #15803d; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                             <i class="fa-solid fa-phone"></i>
                         </div>
                         <div>
-                            <span
-                                style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Terminal
-                                Telefónico</span>
-                            <p style="font-size: 1.2rem; font-weight: 800; color: #0f172a; margin-top: 2px;">+244 976
-                                339 719</p>
+                            <span style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Terminal Telefónico</span>
+                            <p style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">+244 976 339 719</p>
                         </div>
                     </div>
 
-                    <div
-                        style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; display: flex; align-items: center; gap: 16px;">
-                        <div
-                            style="background-color: #fee2e2; color: #b91c1c; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
+                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 8px; display: flex; align-items: center; gap: 14px;">
+                        <div style="background-color: #fee2e2; color: #b91c1c; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                             <i class="fa-solid fa-envelope"></i>
                         </div>
                         <div>
-                            <span
-                                style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Correio
-                                Eletrónico</span>
-                            <p style="margin-top: 2px;">
-                                <a href="mailto:SmartGest@gmail.com"
-                                    style="font-size: 1.1rem; font-weight: 800; color: #2563eb; text-decoration: none;">SmartGest@gmail.com</a>
-                            </p>
+                            <span style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Correio Eletrónico</span>
+                            <p><a href="mailto:SmartGest@gmail.com" style="font-size: 1.05rem; font-weight: 800; color: #2563eb; text-decoration: none;">SmartGest@gmail.com</a></p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section id="tab-ajuda" class="tab-content" style="margin-top: 20px;">
+            <section id="tab-ajuda-faq" class="tab-content" style="margin-top: 20px;">
                 <div class="section-header">
-                    <h2><i class="fa-solid fa-circle-question text-blue"></i> ChatBot de IA</h2>
+                    <h2><i class="fa-solid fa-book-open text-blue"></i> Perguntas Frequentes (FAQ)</h2>
                 </div>
-
-                <div class="form-card" style="margin: 0 auto; border-left: 4px solid #3b82f6;">
-                    <h4 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
-                        Precisas de assistência ou encontraste algum problema?
-                    </h4>
-                    <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
-                        O nosso suporte técnico está pronto para te ajudar a configurar a plataforma, tirar dúvidas ou
-                        resolver anomalias operacionais no sistema.
-                    </p>
-
-                    <div
-                        style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 16px;">
-                        <div
-                            style="background-color: #dcfce7; color: #15803d; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-                            <i class="fa-solid fa-phone"></i>
-                        </div>
-                        <div>
-                            <span
-                                style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Terminal
-                                Telefónico</span>
-                            <p style="font-size: 1.2rem; font-weight: 800; color: #0f172a; margin-top: 2px;">+244 976
-                                339 719</p>
-                        </div>
+                <div class="form-card" style="margin: 0 auto;">
+                    <div class="faq-item">
+                        <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+                            Como funciona a escolha entre Cliente Registado e Consumidor Avulso?
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-body">Na tela de Vendas, a escolha é obrigatória antes de adicionar itens ao carrinho para evitar lançamentos sem origem.</div>
                     </div>
+                    <div class="faq-item">
+                        <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+                            Por que os dados mudam conforme o utilizador que faz login?
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-body">Cada conta mantém produtos, clientes, vendas, IBANs e definições isolados por utilizador até à migração completa para MySQL.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button type="button" class="faq-btn" onclick="toggleFaq(this)">
+                            O PDF dos relatórios não sai como esperado — o que rever?
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-body">Confirma o filtro mensal selecionado e se o navegador não bloqueou o download/impressão do relatório.</div>
+                    </div>
+                </div>
+            </section>
 
-                    <div
-                        style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; display: flex; align-items: center; gap: 16px;">
-                        <div
-                            style="background-color: #fee2e2; color: #b91c1c; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-                            <i class="fa-solid fa-envelope"></i>
+            <section id="tab-ajuda-chatbot" class="tab-content" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-robot text-blue"></i> Assistente Rápido (Frontend)</h2>
+                </div>
+                <div class="form-card" style="margin: 0 auto;">
+                    <div class="chat-box">
+                        <div id="help-chat-log" class="chat-log">
+                            <div class="chat-msg chat-bot">Olá! Pergunta sobre <strong>vendas</strong>, <strong>estoque</strong>, <strong>relatórios</strong> ou <strong>definições</strong>.</div>
                         </div>
-                        <div>
-                            <span
-                                style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Correio
-                                Eletrónico</span>
-                            <p style="margin-top: 2px;">
-                                <a href="mailto:SmartGest@gmail.com"
-                                    style="font-size: 1.1rem; font-weight: 800; color: #2563eb; text-decoration: none;">SmartGest@gmail.com</a>
-                            </p>
+                        <div class="chat-row">
+                            <input id="help-chat-input" type="text" placeholder="Ex.: como exportar PDF ou corrigir estoque?" onkeydown="if(event.key==='Enter') sendHelpChat()">
+                            <button type="button" class="btn-primary" onclick="sendHelpChat()">Enviar</button>
                         </div>
                     </div>
                 </div>
@@ -173,8 +217,7 @@
                 <div class="plus-circle"><i class="fa-solid fa-plus"></i></div><span>Vender</span>
             </a>
             <a href="clientes.html" class="mobile-nav-item"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
-            <button class="mobile-nav-item" style="background:none; border:none; cursor:pointer;"
-                onclick="toggleMobileDrawer()">
+            <button class="mobile-nav-item" style="background:none; border:none; cursor:pointer;" onclick="toggleMobileDrawer()">
                 <i class="fa-solid fa-ellipsis-vertical"></i><span>Mais</span>
             </button>
         </footer>
@@ -183,58 +226,50 @@
         <aside id="mobile-drawer" class="mobile-drawer">
             <div class="drawer-header">
                 <h3>Opções SmartGest</h3>
-                <button class="btn-close-drawer" onclick="toggleMobileDrawer()"><i
-                        class="fa-solid fa-xmark"></i></button>
+                <button class="btn-close-drawer" onclick="toggleMobileDrawer()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <nav class="drawer-menu">
-                <a href="relatorios.html" class="drawer-item"><i class="fa-solid fa-file-invoice-dollar"></i> Painel de
-                    Relatórios</a>
-                <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
-                        class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
+                <a href="relatorios.html" class="drawer-item"><i class="fa-solid fa-file-invoice-dollar"></i> Painel de Relatórios</a>
+                <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="definicoes.html" class="drawer-item"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
                 <a href="ajuda.html" class="drawer-item"><i class="fa-solid fa-circle-question"></i> Centro de Ajuda</a>
                 <a href="perfil.html" class="drawer-item"><i class="fa-solid fa-user"></i> Perfil</a>
                 <div style="border-top: 1px solid #1e293b; margin: 15px 0;"></div>
-                <button class="drawer-item logout-btn" onclick="handleLogout()"
-                    style="background:none; border:none; width:100%; text-align:left; cursor:pointer; color: #f87171;">
+                <button class="drawer-item logout-btn" onclick="handleLogout()" style="background:none; border:none; width:100%; text-align:left; cursor:pointer; color: #f87171;">
                     <i class="fa-solid fa-right-from-bracket"></i> Sair do Sistema
                 </button>
             </nav>
         </aside>
     </div>
 
-    <!-- <div id="iban-modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
-        <div class="form-card"
-            style="width: 90%; max-width: 450px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-            <h4
-                style="font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
-                <span>Gerir Meus IBANs</span>
-                <i class="fa-solid fa-xmark" onclick="closeIbanModal()" style="cursor: pointer; color: #64748b;"></i>
-            </h4>
-
-            <div
-                style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px;">
-                <div class="form-field">
-                    <label>Nome do Banco</label>
-                    <input type="text" id="iban-bank-input" placeholder="Ex: BAI, BFA, BIC...">
-                </div>
-                <div class="form-field">
-                    <label>IBAN</label>
-                    <input type="text" id="iban-value-input" placeholder="AO06 0000...">
-                </div>
-                <button class="btn-primary" onclick="addIban()"
-                    style="padding: 8px; font-size: 0.9rem; margin-top: 5px;">
-                    <i class="fa-solid fa-plus"></i> Adicionar IBAN
-                </button>
-            </div>
-
-            <p style="font-size: 0.85rem; font-weight: 700; color: #64748b; margin-bottom: 10px;">IBANs Registados:</p>
-            <div id="modal-iban-list"
-                style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
-        </div>
-    </div> -->
     <script src="script/script.js"></script>
+    <script>
+        function toggleFaq(btn) {
+            btn.parentElement.classList.toggle('open');
+        }
+        function sendHelpChat() {
+            const input = document.getElementById('help-chat-input');
+            const log = document.getElementById('help-chat-log');
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            log.innerHTML += `<div class="chat-msg chat-user">${texto}</div>`;
+            const q = texto.toLowerCase();
+            let resposta = 'Para casos técnicos específicos, liga para +244 976 339 719 ou escreve para SmartGest@gmail.com.';
+            if (q.includes('venda') || q.includes('carrinho')) {
+                resposta = 'Em Vendas, escolhe primeiro o tipo de comprador, valida o estoque e adiciona ao carrinho antes de finalizar.';
+            } else if (q.includes('pdf') || q.includes('relat')) {
+                resposta = 'Em Relatórios, escolhe o mês ou "ALL" e usa a exportação PDF após confirmar os totais na tabela.';
+            } else if (q.includes('defini') || q.includes('tema') || q.includes('idioma')) {
+                resposta = 'Em Definições, guarda Modo e Idioma para o utilizador ativo e confirma com F5.';
+            } else if (q.includes('estoq') || q.includes('stock')) {
+                resposta = 'Em Produtos, revê preço, custo e quantidade; o Dashboard destaca itens com stock baixo.';
+            }
+            log.innerHTML += `<div class="chat-msg chat-bot">${resposta}</div>`;
+            input.value = '';
+            log.scrollTop = log.scrollHeight;
+        }
+    </script>
 </body>
 
 </html>

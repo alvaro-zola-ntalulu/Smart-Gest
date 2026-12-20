@@ -790,28 +790,91 @@ td:last-child {
     width: 30%; /* Espaço controlado para o contacto */
 }
 
-/* Modo Escuro */
+/* Temas globais */
 body.dark-mode {
-        background-color: #0f172a;
-        color: #f8fafc;
-    }
+    --primary-color: #60a5fa;
+    --primary-hover: #3b82f6;
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --border-color: #334155;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
 
-    body.dark-mode .main-content,
-    body.dark-mode .form-card,
-    body.dark-mode .table-container,
-    body.dark-mode .profile-dropdown {
-        background-color: #1e293b;
-        color: #f8fafc;
-        border-color: #334155;
-    }
+body.light-mode {
+    --primary-color: #1b4a91;
+    --primary-hover: #0b5ed7;
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
 
-    body.dark-mode input,
-    body.dark-mode select {
-        background-color: #0f172a !important;
-        color: #f8fafc !important;
-        border-color: #475569 !important;
-    }
+body.dark-mode .main-content,
+body.dark-mode .top-header,
+body.dark-mode .form-card,
+body.dark-mode .table-container,
+body.dark-mode .login-box,
+body.dark-mode .profile-dropdown,
+body.dark-mode .stock-list-card,
+body.dark-mode .mobile-nav,
+body.dark-mode .mobile-drawer,
+body.dark-mode .dropdown-menu,
+body.dark-mode .badge {
+    background-color: var(--bg-card) !important;
+    color: var(--text-main);
+    border-color: var(--border-color) !important;
+}
 
-    body.dark-mode .preto {
-        color: black;
-    }
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: var(--bg-main) !important;
+    color: var(--text-main) !important;
+    border-color: #475569 !important;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+    color: var(--text-muted);
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode p,
+body.dark-mode label,
+body.dark-mode .form-field label,
+body.dark-mode .table-footer,
+body.dark-mode .iban-value,
+body.dark-mode .iban-label,
+body.dark-mode .preto {
+    color: var(--text-main) !important;
+}
+
+body.dark-mode table th,
+body.dark-mode table td {
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+
+body.dark-mode table thead {
+    background-color: #172554;
+}
+
+body.dark-mode table tbody tr:hover,
+body.dark-mode .iban-item {
+    background-color: #263449 !important;
+}
+
+body.dark-mode .btn-filter {
+    background-color: #334155;
+    color: var(--text-main);
+    border-color: #475569;
+}

@@ -82,7 +82,7 @@
                         Configure o comportamento básico da sua plataforma de vendas.
                     </p>
 
-                    <div id="inv1" style="display: none;" >
+                    <div id="inv1">
                         <div class="form-field">
                             <label for="config-modo">Modo</label>
                             <select id="config-modo" style="background-color: #f1f5f9; color: #64748b;">
@@ -99,6 +99,22 @@
                                 <option value="en">English</option>
                             </select>
                         </div>
+
+                        <div class="form-field">
+                            <label for="config-limite-stock">Limite de alerta de baixo estoque (unidades)</label>
+                            <input type="number" id="config-limite-stock" min="0" step="1" value="3">
+                        </div>
+
+                        <div class="form-field">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" id="config-mostrar-lucro" checked>
+                                Exibir lucro nos relatórios
+                            </label>
+                        </div>
+
+                        <p id="config-registo-atividade" style="margin-top: 8px; color: #64748b; font-size: 0.85rem;">
+                            Registo da última alteração/acesso: —
+                        </p>
                     </div>
 
                 </div>
@@ -111,7 +127,7 @@
                         Atualize a sua palavra-passe e proteja o acesso à conta.
                     </p>
 
-                    <div id="inv2" style="display: none;">
+                    <div id="inv2">
                         <div style="display: grid; gap: 16px;">
                             <div class="form-field">
                                 <label for="senha-atual">Senha Atual</label>
@@ -141,21 +157,20 @@
                 </div>
 
                 <div class="form-card" style="margin-top: 24px;">
-                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;" id="prefer">
-                        <i class="fa-solid fa-shield-halved text-blue" style="font-size: 1rem;"></i> Minhas Preferências
+                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-database text-blue" style="font-size: 1rem;"></i> Dados e Backup Local
                     </h4>
                     <p style="margin: 8px 0 20px 0; color: #64748b; font-size: 0.9rem;">
-                        Personalise o site da forma que tu mais gostas.
+                        Exporte uma cópia local ou limpe os dados desta conta neste navegador.
                     </p>
-
-                    <div id="inv3" style="display: none;">
-                        <div style="display: grid; gap: 16px;">
-                            <div class="form-field">
-                                <label for="senha-atual">Senha Atual</label>
-                                <input type="password" id="senha-atual" placeholder="Introduza a senha atual"
-                                    autocomplete="current-password">
-                            </div>
-                        </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn-primary" onclick="exportarDadosUsuario()" style="flex: 1; min-width: 220px;">
+                            <i class="fa-solid fa-download"></i> Exportar dados do utilizador (JSON)
+                        </button>
+                        <button onclick="limparDadosLocaisUsuario()"
+                            style="flex: 1; min-width: 220px; padding: 10px 16px; border: 0; border-radius: 6px; background: #dc2626; color: #fff; cursor: pointer; font-weight: 600;">
+                            <i class="fa-solid fa-trash"></i> Limpar dados locais do utilizador
+                        </button>
                     </div>
                 </div>
 
@@ -240,36 +255,24 @@
         var a = document.getElementById('inv1');
         var secure = document.getElementById('secure');
         var b = document.getElementById('inv2');
-        var prefer = document.getElementById('prefer');
-        var c = document.getElementById('inv3');
         
-        deixar.addEventListener('click', CLICAR)
+        deixar.addEventListener('click', CLICAR);
         geral.addEventListener('click', Clicar);
         secure.addEventListener('click', Clica);
-        prefer.addEventListener('click', clicar);
         
         function CLICAR() {
             a.style.display = "none";
             b.style.display = "none";
-            c.style.display = "none";
         }
 
         function Clicar() {
             a.style.display = "block";
             b.style.display = "none";
-            c.style.display = "none"
         }
 
         function Clica() {
             a.style.display = "none";
             b.style.display = "block";
-            c.style.display = "none";
-        }
-
-        function clicar() {
-            a.style.display = "none";
-            b.style.display = "none";
-            c.style.display = "block";
         }
     </script>
 </body>
