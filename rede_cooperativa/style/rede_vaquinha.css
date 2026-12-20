@@ -184,7 +184,25 @@ body.dark-mode .preco-comparacao {
 
 body.dark-mode .preco-kixiquila,
 body.dark-mode .preco-kixiquila span {
-    color: #4ade80;
+    color: #4ade80 !important;
+}
+
+body.dark-mode .grupo-card .grupo-header span[style*="background"] {
+    background: #713f12 !important;
+    color: #fde68a !important;
+}
+
+body.dark-mode .grupo-card .progresso-section > div[style*="color:#64748b"] {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .grupo-card .progresso-section > div[style*="color:#64748b"] span {
+    color: #93c5fd !important;
+}
+
+body.dark-mode .btn-participar[style*="background-color"] {
+    background-color: #047857 !important;
+    color: #ffffff !important;
 }
 
 body.dark-mode .btn-participar:disabled {
