@@ -149,3 +149,29 @@
 .btn-contacto:hover {
     background: #047857;
 }
+
+body.dark-mode .procura-section,
+body.dark-mode .fornecedor-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .search-box,
+body.dark-mode .filter-box select {
+    background: #0f172a;
+    border-color: #475569;
+}
+
+body.dark-mode .fornecedor-detalhes,
+body.dark-mode .qtd-avaliacoes {
+    color: #cbd5e1;
+}
+
+body.dark-mode .fornecedor-footer {
+    border-color: #334155;
+}
+
+body.dark-mode .btn-contacto,
+body.dark-mode .btn-contacto:hover {
+    background: #047857;
+}

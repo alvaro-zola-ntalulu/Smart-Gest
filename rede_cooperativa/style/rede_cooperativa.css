@@ -308,3 +308,50 @@ body {
         padding: 6px 8px;
     }
 }
+
+body.dark-mode {
+    --primary-blue: #1e3a8a;
+    --accent-blue: #93c5fd;
+    --light-blue: #1e3a8a;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --bg-page: #0f172a;
+    --white: #1e293b;
+}
+
+body.dark-mode .rede-header {
+    background-color: #172554;
+}
+
+body.dark-mode .rede-intro h2 {
+    color: #bfdbfe;
+}
+
+body.dark-mode .rede-intro p {
+    color: #cbd5e1;
+}
+
+body.dark-mode .rede-card {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+body.dark-mode .rede-card.highlighted {
+    background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
+}
+
+body.dark-mode .card-icon {
+    background-color: #1e3a8a;
+    color: #bfdbfe;
+}
+
+body.dark-mode .rede-card:hover .card-icon,
+body.dark-mode .rede-card.highlighted .card-icon {
+    background-color: #1d4ed8;
+    color: #ffffff;
+}
+
+body.dark-mode .card-link {
+    color: #93c5fd;
+}

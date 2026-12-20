@@ -138,3 +138,28 @@
     background: #e2e8f0;
     color: #0f172a;
 }
+
+body.dark-mode .vitrine-top-bar,
+body.dark-mode .produto-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .produto-imagem-placeholder,
+body.dark-mode .btn-negociar,
+body.dark-mode .btn-negociar:hover {
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+body.dark-mode .empresa-anunciante {
+    color: #a5b4fc;
+}
+
+body.dark-mode .produto-descricao {
+    color: #cbd5e1;
+}
+
+body.dark-mode .produto-preco {
+    color: #4ade80;
+}

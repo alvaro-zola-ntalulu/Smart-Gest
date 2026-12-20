@@ -792,13 +792,14 @@ td:last-child {
 
 /* Temas globais */
 body.dark-mode {
-    --primary-color: #60a5fa;
-    --primary-hover: #3b82f6;
+    --primary-color: #1d4ed8;
+    --primary-hover: #1e40af;
     --bg-main: #0f172a;
     --bg-card: #1e293b;
     --text-main: #f8fafc;
     --text-muted: #cbd5e1;
     --border-color: #334155;
+    --success-color: #4ade80;
     background-color: var(--bg-main);
     color: var(--text-main);
 }
@@ -829,6 +830,32 @@ body.dark-mode .badge {
     background-color: var(--bg-card) !important;
     color: var(--text-main);
     border-color: var(--border-color) !important;
+}
+
+body.dark-mode .metric-card,
+body.dark-mode .dica-card {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+body.dark-mode .metric-info span,
+body.dark-mode .chart-labels,
+body.dark-mode .link-ver-todos {
+    color: var(--text-muted) !important;
+}
+
+body.dark-mode .stock-list-card li {
+    border-color: var(--border-color) !important;
+}
+
+body.dark-mode .total-field {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+body.dark-mode .total-value {
+    color: var(--success-color) !important;
 }
 
 body.dark-mode input,
@@ -877,4 +904,41 @@ body.dark-mode .btn-filter {
     background-color: #334155;
     color: var(--text-main);
     border-color: #475569;
+}
+
+body.dark-mode .avatar {
+    background-color: #b45309;
+}
+
+body.dark-mode .login-header h2 {
+    color: #93c5fd;
+}
+
+body.dark-mode .login-footer a {
+    color: #93c5fd;
+}
+
+body.dark-mode #tab-ajuda-suporte .form-card > div[style*="background-color: #f8fafc"] {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+body.dark-mode #tab-ajuda-suporte .form-card span {
+    color: var(--text-muted) !important;
+}
+
+body.dark-mode #tab-ajuda-suporte .form-card a {
+    color: #93c5fd !important;
+}
+
+body.dark-mode .report-badges .badge strong,
+body.dark-mode .report-badges .badge div,
+body.dark-mode .report-badges .badge span {
+    color: var(--text-main) !important;
+}
+
+body.dark-mode [id$="-modal"] > div[style*="background"] {
+    background-color: var(--bg-card) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
 }

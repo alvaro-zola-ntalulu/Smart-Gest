@@ -641,3 +641,85 @@ body {
     }
 }
 
+body.dark-mode {
+    background-color: #0f172a;
+    color: #f8fafc;
+}
+
+body.dark-mode .nav-menu a {
+    color: #ffffff;
+}
+
+body.dark-mode .btn-nav-action {
+    background-color: #c2410c;
+}
+
+body.dark-mode .btn-nav-action:hover {
+    background-color: #9a3412;
+}
+
+body.dark-mode .btn-hero.primary {
+    background-color: #047857;
+}
+
+body.dark-mode .btn-support-submit {
+    background-color: #1d4ed8;
+}
+
+body.dark-mode .features-section,
+body.dark-mode .team-section,
+body.dark-mode .support-section {
+    color: #f8fafc;
+}
+
+body.dark-mode .feature-card,
+body.dark-mode .team-card,
+body.dark-mode .channel-card,
+body.dark-mode .support-form-box {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .section-header h2,
+body.dark-mode .local-text-box h2,
+body.dark-mode .support-info h3,
+body.dark-mode .support-form-box h3,
+body.dark-mode .feature-card h3,
+body.dark-mode .team-card h3,
+body.dark-mode .channel-details h4,
+body.dark-mode .channel-details p {
+    color: #f8fafc;
+}
+
+body.dark-mode .section-header p,
+body.dark-mode .local-text-box p,
+body.dark-mode .support-info > p,
+body.dark-mode .feature-card p,
+body.dark-mode .channel-details span {
+    color: #cbd5e1;
+}
+
+body.dark-mode .local-context-section {
+    background-color: #1e293b;
+}
+
+body.dark-mode .team-role,
+body.dark-mode .feature-icon {
+    color: #93c5fd;
+}
+
+body.dark-mode .channel-icon {
+    color: #bfdbfe;
+    background-color: #1e3a8a;
+}
+
+body.dark-mode .channel-icon.text-green {
+    color: #86efac;
+    background-color: #14532d;
+}
+
+body.dark-mode .channel-icon.text-blue {
+    color: #bfdbfe;
+    background-color: #1e3a8a;
+}
+

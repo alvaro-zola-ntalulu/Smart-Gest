@@ -122,3 +122,13 @@
 .btn-geo-acao:hover {
     background: #3730a3;
 }
+
+body.dark-mode .filtros-localizacao,
+body.dark-mode .geo-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .filter-group label {
+    color: #c4b5fd;
+}

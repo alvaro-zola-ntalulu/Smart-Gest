@@ -138,3 +138,27 @@
 .btn-entrar-custo:hover {
     background: #047857;
 }
+
+body.dark-mode .custo-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .valores-box {
+    background: #0f172a;
+}
+
+body.dark-mode .local-info,
+body.dark-mode .val-item,
+body.dark-mode .progresso-detalhe {
+    color: #cbd5e1;
+}
+
+body.dark-mode .val-item.quota span {
+    color: #4ade80;
+}
+
+body.dark-mode .btn-entrar-custo,
+body.dark-mode .btn-entrar-custo:hover {
+    background: #047857;
+}
