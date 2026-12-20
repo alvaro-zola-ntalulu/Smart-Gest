@@ -70,13 +70,13 @@
             </header> -->
 
             <section id="tab-vendas" class="tab-content">
-    <div class="section-header">
-        <h2><i class="fa-solid fa-cart-shopping text-blue"></i> Registar Venda</h2>
-        <button class="btn-primary" onclick="openClientModal()"><i class="fa-solid fa-plus"></i> Novo
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-cart-shopping text-blue"></i> Registar Venda</h2>
+                    <button class="btn-primary" onclick="openClientModal()"><i class="fa-solid fa-plus"></i> Novo
                         Cliente</button>
-    </div>
+                </div>
 
-    <div id="client-form-container" class="form-card hidden-element" style="margin-bottom: 24px;">
+                <div id="client-form-container" class="form-card hidden-element" style="margin-bottom: 24px;">
                     <h4 id="client-form-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 15px;">
                         Adicionar Novo Cliente</h4>
                     <input type="hidden" id="client-edit-index">
@@ -100,24 +100,24 @@
                     </div>
                 </div>
     
-    <div class="form-card" style="margin-bottom: 24px;">
-        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;">Detalhes da Nova Venda</h4>
+                <div class="form-card" style="margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;">Detalhes da Nova Venda</h4>
 
-        <!-- 1. Escolha intencional do tipo de comprador -->
-        <div class="form-field">
-            <label>Tipo de Comprador <span style="color: #dc2626;">*</span></label>
-            <div style="display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap;">
-                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500;">
-                    <input type="radio" name="sale-buyer-type" value="cliente" onchange="toggleClientSelect()">
-                    Cliente Registado
-                </label>
+                <!-- 1. Escolha intencional do tipo de comprador -->
+                <div class="form-field">
+                    <label>Tipo de Comprador <span style="color: #dc2626;">*</span></label>
+                    <div style="display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap;">
+                        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500;">
+                            <input type="radio" name="sale-buyer-type" value="cliente" onchange="toggleClientSelect()">
+                        Cliente Registado
+                        </label>
 
-                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500;">
-                    <input type="radio" name="sale-buyer-type" value="consumidor_avulso" onchange="toggleClientSelect()">
-                    Consumidor Avulso
-                </label>
-            </div>
-        </div>
+                        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500;">
+                            <input type="radio" name="sale-buyer-type" value="consumidor_avulso" onchange="toggleClientSelect()">
+                        Consumidor Avulso
+                        </label>
+                    </div>
+                </div>
 
         <!-- Aparece apenas quando "Cliente Registado" é escolhido -->
         <div class="form-field" id="sale-client-wrapper" style="display: none;">
@@ -230,8 +230,7 @@
         </aside>
     </div>
 
-
-    <div id="iban-modal"
+    <!-- <div id="iban-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
         <div class="form-card"
             style="width: 90%; max-width: 450px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
@@ -261,7 +260,7 @@
             <div id="modal-iban-list"
                 style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
-    </div>
+    </div> -->
 
     <div id="sale-alert-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); align-items: center; justify-content: center; z-index: 2100;">

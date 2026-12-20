@@ -104,7 +104,7 @@
 
         <main class="main-content animacao-entrada">
 
-            <header class="top-header">
+            <!-- <header class="top-header">
                 <div class="user-profile-wrapper">
                     <div class="user-profile" onclick="toggleProfileDropdown(event)">
                         <div class="avatar" id="user-avatar">U</div>
@@ -126,7 +126,7 @@
                         </div>
                     </div>
                 </div>
-            </header>
+            </header> -->
 
             <section id="tab-ajuda-suporte" class="tab-content">
                 <div class="section-header">
@@ -157,7 +157,7 @@
                         </div>
                         <div>
                             <span style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Correio Eletrónico</span>
-                            <p><a href="mailto:SmartGest@gmail.com" style="font-size: 1.05rem; font-weight: 800; color: #2563eb; text-decoration: none;">SmartGest@gmail.com</a></p>
+                            <p><a href="mailto:HoverCompany.io@gmail.com" style="font-size: 1.05rem; font-weight: 800; color: #2563eb; text-decoration: none;">HoverCompany.io@gmail.com</a></p>
                         </div>
                     </div>
                 </div>
@@ -173,7 +173,7 @@
                             Como funciona a escolha entre Cliente Registado e Consumidor Avulso?
                             <i class="fa-solid fa-chevron-down"></i>
                         </button>
-                        <div class="faq-body">Na tela de Vendas, a escolha é obrigatória antes de adicionar itens ao carrinho para evitar lançamentos sem origem.</div>
+                        <div class="faq-body">Na tela de Vendas, a escolha é obrigatória antes de adicionar itens ao carrinho para evitar lançamentos sem origem, ou seja, se não selecionares um tipo de comprador o processo não será efetuado!.</div>
                     </div>
                     <div class="faq-item">
                         <button type="button" class="faq-btn" onclick="toggleFaq(this)">
@@ -184,10 +184,10 @@
                     </div>
                     <div class="faq-item">
                         <button type="button" class="faq-btn" onclick="toggleFaq(this)">
-                            O PDF dos relatórios não sai como esperado — o que rever?
+                            O PDF dos relatórios não sai como esperado. O que rever?
                             <i class="fa-solid fa-chevron-down"></i>
                         </button>
-                        <div class="faq-body">Confirma o filtro mensal selecionado e se o navegador não bloqueou o download/impressão do relatório.</div>
+                        <div class="faq-body">Confirma o filtro mensal selecionado e se o navegador não bloqueou o download ou impressão do relatório.</div>
                     </div>
                 </div>
             </section>
@@ -255,11 +255,11 @@
 
             log.innerHTML += `<div class="chat-msg chat-user">${texto}</div>`;
             const q = texto.toLowerCase();
-            let resposta = 'Para casos técnicos específicos, liga para +244 976 339 719 ou escreve para SmartGest@gmail.com.';
+            let resposta = 'Para casos técnicos específicos, liga para +244 976 339 719 ou escreve para HoverCompany.io@gmail.com.';
             if (q.includes('venda') || q.includes('carrinho')) {
                 resposta = 'Em Vendas, escolhe primeiro o tipo de comprador, valida o estoque e adiciona ao carrinho antes de finalizar.';
             } else if (q.includes('pdf') || q.includes('relat')) {
-                resposta = 'Em Relatórios, escolhe o mês ou "ALL" e usa a exportação PDF após confirmar os totais na tabela.';
+                resposta = 'Em Relatórios, escolhe o mês ou "ALL" (todos os meses) e usa a exportação PDF após confirmar os totais na tabela.';
             } else if (q.includes('defini') || q.includes('tema') || q.includes('idioma')) {
                 resposta = 'Em Definições, guarda Modo e Idioma para o utilizador ativo e confirma com F5.';
             } else if (q.includes('estoq') || q.includes('stock')) {

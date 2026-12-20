@@ -82,7 +82,7 @@
                         Configure o comportamento básico da sua plataforma de vendas.
                     </p>
 
-                    <div id="inv1">
+                    <div id="inv1" style="display: none;">
                         <div class="form-field">
                             <label for="config-modo">Modo</label>
                             <select id="config-modo" style="background-color: #f1f5f9; color: #64748b;">
@@ -127,7 +127,7 @@
                         Atualize a sua palavra-passe e proteja o acesso à conta.
                     </p>
 
-                    <div id="inv2">
+                    <div id="inv2" style="display: none;">
                         <div style="display: grid; gap: 16px;">
                             <div class="form-field">
                                 <label for="senha-atual">Senha Atual</label>
@@ -157,20 +157,23 @@
                 </div>
 
                 <div class="form-card" style="margin-top: 24px;">
-                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;" id="dados">
                         <i class="fa-solid fa-database text-blue" style="font-size: 1rem;"></i> Dados e Backup Local
                     </h4>
                     <p style="margin: 8px 0 20px 0; color: #64748b; font-size: 0.9rem;">
                         Exporte uma cópia local ou limpe os dados desta conta neste navegador.
                     </p>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button class="btn-primary" onclick="exportarDadosUsuario()" style="flex: 1; min-width: 220px;">
-                            <i class="fa-solid fa-download"></i> Exportar dados do utilizador (JSON)
-                        </button>
-                        <button onclick="limparDadosLocaisUsuario()"
-                            style="flex: 1; min-width: 220px; padding: 10px 16px; border: 0; border-radius: 6px; background: #dc2626; color: #fff; cursor: pointer; font-weight: 600;">
-                            <i class="fa-solid fa-trash"></i> Limpar dados locais do utilizador
-                        </button>
+
+                    <div id="inv3" style="display: none;">
+                        <div style="gap: 10px; flex-wrap: wrap;" id="flex">
+                            <button class="btn-primary" onclick="exportarDadosUsuario()" style="flex: 1; min-width: 220px;">
+                                <i class="fa-solid fa-download"></i> Exportar dados do utilizador (JSON)
+                            </button>
+                            <button onclick="limparDadosLocaisUsuario()"
+                                style="flex: 1; min-width: 220px; padding: 10px 16px; border: 0; border-radius: 6px; background: #dc2626; color: #fff; cursor: pointer; font-weight: 600;">
+                                <i class="fa-solid fa-trash"></i> Limpar dados locais do utilizador
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -255,18 +258,32 @@
         var a = document.getElementById('inv1');
         var secure = document.getElementById('secure');
         var b = document.getElementById('inv2');
+        var dados = document.getElementById('dados');
+        var c = document.getElementById('inv3');
         
         geral.addEventListener('click', Clicar);
-        secure.addEventListener('click', Clica);
+        secure.addEventListener('click', clicar);
+        dados.addEventListener('click', CLICAR);
         
         function Clicar() {
             a.style.display = "block";
             b.style.display = "none";
+            c.style.display = "none";
         }
 
-        function Clica() {
+        function clicar() {
             a.style.display = "none";
             b.style.display = "block";
+            c.style.display = "none";
+        }
+
+        function CLICAR() {
+            a.style.display = "none";
+            b.style.display = "none";
+            c.style.display = "block";
+
+            var flex = document.getElementById('flex');
+            flex.style.display = "flex";
         }
     </script>
 </body>
