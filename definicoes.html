@@ -29,7 +29,7 @@
                 <a href="clientes.html" class="menu-item"><i class="fa-solid fa-users"></i> Clientes</a>
                 <a href="relatorios.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i>
                     Relatórios</a>
-                <a href="definicoes.html" class="menu-item active"><i class="fa-solid fa-gear"></i> Definições</a>
+                <a href="definicoes.html" class="menu-item active" aria-current="page"><i class="fa-solid fa-gear"></i> Definições</a>
                 <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i>
                     Rede Cooperativa</a>
                 <a href="ajuda.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Ajuda</a>
@@ -174,7 +174,7 @@
                     </div>
                 </div>
 
-                <button class="btn-primary btn-full" onclick="salvarConfiguracoes()" style="margin-top: 24px;" id="deixar">
+                <button class="btn-primary btn-full" onclick="salvarConfiguracoes()" style="margin-top: 24px;">
                     <i class="fa-solid fa-floppy-disk"></i> Guardar Configurações
                 </button>
             </section>
@@ -187,7 +187,7 @@
                 <div class="plus-circle"><i class="fa-solid fa-plus"></i></div><span>Vender</span>
             </a>
             <a href="clientes.html" class="mobile-nav-item"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
-            <button class="mobile-nav-item" style="background:none; border:none; cursor:pointer;"
+            <button class="mobile-nav-item active" style="background:none; border:none; cursor:pointer;"
                 onclick="toggleMobileDrawer()">
                 <i class="fa-solid fa-ellipsis-vertical"></i><span>Mais</span>
             </button>
@@ -205,8 +205,9 @@
                     Relatórios</a>
                 <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
                         class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
-                <a href="definicoes.html" class="drawer-item"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
+                <a href="definicoes.html" class="drawer-item active" aria-current="page"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
                 <a href="ajuda.html" class="drawer-item"><i class="fa-solid fa-circle-question"></i> Centro de Ajuda</a>
+                <a href="perfil.html" class="drawer-item"><i class="fa-solid fa-user"></i> Perfil</a>
                 <div style="border-top: 1px solid #1e293b; margin: 15px 0;"></div>
                 <button class="drawer-item logout-btn" onclick="handleLogout()"
                     style="background:none; border:none; width:100%; text-align:left; cursor:pointer; color: #f87171;">
@@ -250,21 +251,14 @@
 
     <script src="script/script.js"></script>
     <script>
-        var deixar = document.getElementById('deixar');
         var geral = document.getElementById('geral');
         var a = document.getElementById('inv1');
         var secure = document.getElementById('secure');
         var b = document.getElementById('inv2');
         
-        deixar.addEventListener('click', CLICAR);
         geral.addEventListener('click', Clicar);
         secure.addEventListener('click', Clica);
         
-        function CLICAR() {
-            a.style.display = "none";
-            b.style.display = "none";
-        }
-
         function Clicar() {
             a.style.display = "block";
             b.style.display = "none";

@@ -70,7 +70,7 @@
                 <a href="definicoes.html" class="menu-item"><i class="fa-solid fa-gear"></i> Definições</a>
                 <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="ajuda.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Ajuda</a>
-                <a href="perfil.html" class="menu-item active"><i class="fa-solid fa-user"></i> Perfil</a>
+                <a href="perfil.html" class="menu-item active" aria-current="page"><i class="fa-solid fa-user"></i> Perfil</a>
             </nav>
             <button class="menu-item logout-btn" onclick="handleLogout()">
                 <i class="fa-solid fa-right-from-bracket"></i> Sair
@@ -171,7 +171,7 @@
                 <div class="plus-circle"><i class="fa-solid fa-plus"></i></div><span>Vender</span>
             </a>
             <a href="clientes.html" class="mobile-nav-item"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
-            <button class="mobile-nav-item" style="background:none; border:none; cursor:pointer;" onclick="toggleMobileDrawer()">
+            <button class="mobile-nav-item active" style="background:none; border:none; cursor:pointer;" onclick="toggleMobileDrawer()">
                 <i class="fa-solid fa-ellipsis-vertical"></i><span>Mais</span>
             </button>
         </footer>
@@ -187,7 +187,7 @@
                 <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="definicoes.html" class="drawer-item"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
                 <a href="ajuda.html" class="drawer-item"><i class="fa-solid fa-circle-question"></i> Centro de Ajuda</a>
-                <a href="perfil.html" class="drawer-item"><i class="fa-solid fa-user"></i> Perfil</a>
+                <a href="perfil.html" class="drawer-item active" aria-current="page"><i class="fa-solid fa-user"></i> Perfil</a>
                 <div style="border-top: 1px solid #1e293b; margin: 15px 0;"></div>
                 <button class="drawer-item logout-btn" onclick="handleLogout()" style="background:none; border:none; width:100%; text-align:left; cursor:pointer; color: #f87171;">
                     <i class="fa-solid fa-right-from-bracket"></i> Sair do Sistema
@@ -198,21 +198,14 @@
 
     <script src="script/script.js"></script>
     <script>
-        function getUsuarioAtivoPerfil() {
-            return localStorage.getItem('usuario_sessao') || localStorage.getItem('usuario_ativo') || 'padrao';
-        }
-
         function chavePerfil() {
-            return `smartgest_perfil_${getUsuarioAtivoPerfil()}`;
-        }
-
-        function chaveIbans() {
-            return `smartgest_ibans_${getUsuarioAtivoPerfil()}`;
+            return `smartgest_perfil_${getUsuarioAtivo()}`;
         }
 
         function carregarPerfilBase() {
             const dados = JSON.parse(localStorage.getItem(chavePerfil()) || '{}');
-            const nome = dados.nome || document.getElementById('dropdown-user-name')?.textContent || 'Utilizador Ativo';
+            const sessao = JSON.parse(sessionStorage.getItem('usuario_sessao') || 'null');
+            const nome = dados.nome || sessao?.nome || 'Utilizador Ativo';
             const cargo = dados.cargo || 'Administrador da Conta';
 
             document.getElementById('perfil-nome').value = dados.nome || '';
@@ -223,7 +216,7 @@
 
             document.getElementById('perfil-nome-display').textContent = nome;
             document.getElementById('perfil-cargo-display').textContent = cargo;
-            document.getElementById('perfil-avatar-lg').textContent = nome.trim().charAt(0).toUpperCase() || 'U';
+            document.getElementById('perfil-avatar-lg').textContent = obterIniciaisUsuario(nome) || 'U';
 
             renderizarIbansPerfil();
         }
@@ -238,6 +231,7 @@
                 telefone: document.getElementById('perfil-telefone').value.trim()
             };
             localStorage.setItem(chavePerfil(), JSON.stringify(payload));
+            renderHeaderUsuario();
             carregarPerfilBase();
             if (typeof mostrarToastConfig === 'function') {
                 mostrarToastConfig('Perfil guardado com sucesso.');
@@ -245,7 +239,7 @@
         }
 
         function renderizarIbansPerfil() {
-            const lista = JSON.parse(localStorage.getItem(chaveIbans()) || '[]');
+            const lista = getIbans();
             const container = document.getElementById('perfil-iban-lista');
             if (!lista.length) {
                 container.innerHTML = '<p style="color:#64748b;font-size:0.9rem;">Nenhum IBAN registado para esta conta.</p>';
@@ -255,10 +249,10 @@
                 <div class="iban-card-item">
                     <div>
                         <strong>${item.banco || 'Banco'}</strong>
-                        <div style="font-size:0.88rem;color:#475569;">${item.iban}</div>
+                        <div style="font-size:0.88rem;color:#475569;">${item.numero}</div>
                     </div>
                     <div class="iban-actions">
-                        <button type="button" class="btn-secondary" onclick="copiarIban('${item.iban.replace(/'/g, '')}')" title="Copiar">
+                        <button type="button" class="btn-secondary" onclick="copiarIban('${item.numero.replace(/'/g, '')}')" title="Copiar">
                             <i class="fa-solid fa-copy"></i>
                         </button>
                         <button type="button" class="btn-secondary" onclick="removerIbanPerfil(${idx})" title="Remover">
@@ -273,19 +267,17 @@
             const banco = document.getElementById('perfil-iban-banco').value.trim();
             const iban = document.getElementById('perfil-iban-numero').value.trim();
             if (!iban) return;
-            const lista = JSON.parse(localStorage.getItem(chaveIbans()) || '[]');
-            lista.push({ banco: banco || 'Conta', iban });
-            localStorage.setItem(chaveIbans(), JSON.stringify(lista));
+            const lista = getIbans();
+            lista.push({ banco: banco || 'Conta', numero: iban });
+            guardarIbans(lista);
             document.getElementById('perfil-iban-banco').value = '';
             document.getElementById('perfil-iban-numero').value = '';
-            renderizarIbansPerfil();
         }
 
         function removerIbanPerfil(idx) {
-            const lista = JSON.parse(localStorage.getItem(chaveIbans()) || '[]');
+            const lista = getIbans();
             lista.splice(idx, 1);
-            localStorage.setItem(chaveIbans(), JSON.stringify(lista));
-            renderizarIbansPerfil();
+            guardarIbans(lista);
         }
 
         function copiarIban(texto) {

@@ -60,10 +60,19 @@
             </div>
             <nav class="sidebar-menu">
                 <button type="button" onclick="downloadReportPDF()"
-                            style="display: inline-flex; align-items: center; background-color: #2563eb; color: #fff;  cursor: pointer;" class="menu-item">
-                            <i class="fa-solid fa-file-pdf"></i> Baixar PDF
-                        </button>
-                <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-go-back"></i> Voltar</a>
+                    style="display: inline-flex; align-items: center; background-color: #2563eb; color: #fff; cursor: pointer;"
+                    class="menu-item">
+                    <i class="fa-solid fa-file-pdf"></i> Baixar PDF
+                </button>
+                <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-house"></i> Início</a>
+                <a href="produtos.html" class="menu-item"><i class="fa-solid fa-box"></i> Produtos</a>
+                <a href="vendas.html" class="menu-item"><i class="fa-solid fa-cart-shopping"></i> Vendas</a>
+                <a href="clientes.html" class="menu-item"><i class="fa-solid fa-users"></i> Clientes</a>
+                <a href="relatorios.html" class="menu-item active" aria-current="page"><i class="fa-solid fa-file-invoice-dollar"></i> Relatórios</a>
+                <a href="definicoes.html" class="menu-item"><i class="fa-solid fa-gear"></i> Definições</a>
+                <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
+                <a href="ajuda.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Ajuda</a>
+                <a href="perfil.html" class="menu-item"><i class="fa-solid fa-user"></i> Perfil</a>
             </nav>
             <button class="menu-item logout-btn" onclick="handleLogout()">
                 <i class="fa-solid fa-right-from-bracket"></i> Sair
@@ -172,6 +181,7 @@
                                     Líquido Real</strong>
                                 <div style="font-size: 1.5rem; font-weight: 800; color: #7e22ce; margin-top: 6px;"><span
                                         id="rep-lucro-count">0 Kz</span></div>
+                                <small id="rep-lucro-note" style="display: none; margin-top: 6px; color: #64748b;"></small>
                             </div>
                         </div>
                     </div>
@@ -204,7 +214,7 @@
                 <div class="plus-circle"><i class="fa-solid fa-plus"></i></div><span>Vender</span>
             </a>
             <a href="clientes.html" class="mobile-nav-item"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
-            <button class="mobile-nav-item" style="background:none; border:none; cursor:pointer;"
+            <button class="mobile-nav-item active" style="background:none; border:none; cursor:pointer;"
                 onclick="toggleMobileDrawer()">
                 <i class="fa-solid fa-ellipsis-vertical"></i><span>Mais</span>
             </button>
@@ -218,12 +228,13 @@
                         class="fa-solid fa-xmark"></i></button>
             </div>
             <nav class="drawer-menu">
-                <a href="relatorios.html" class="drawer-item"><i class="fa-solid fa-file-invoice-dollar"></i> Painel de
+                <a href="relatorios.html" class="drawer-item active" aria-current="page"><i class="fa-solid fa-file-invoice-dollar"></i> Painel de
                     Relatórios</a>
                 <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
                         class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="definicoes.html" class="drawer-item"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
                 <a href="ajuda.html" class="drawer-item"><i class="fa-solid fa-circle-question"></i> Centro de Ajuda</a>
+                <a href="perfil.html" class="drawer-item"><i class="fa-solid fa-user"></i> Perfil</a>
                 <div style="border-top: 1px solid #1e293b; margin: 15px 0;"></div>
                 <button class="drawer-item logout-btn" onclick="handleLogout()"
                     style="background:none; border:none; width:100%; text-align:left; cursor:pointer; color: #f87171;">
@@ -265,7 +276,7 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="script/script.js"></script>
     <script>
         async function downloadReportPDF() {

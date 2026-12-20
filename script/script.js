@@ -94,13 +94,26 @@ function renderHeaderUsuario() {
         return;
     }
 
+    const perfil = JSON.parse(localStorage.getItem(`smartgest_perfil_${getUsuarioAtivo()}`) || '{}');
+    const nome = perfil.nome || usuarioLogado.nome;
+    const cargo = perfil.cargo || "Administrador da Conta";
     const elemDropdownName = document.getElementById('dropdown-user-name');
     const elemWelcomeName = document.getElementById('welcome-name');
     const elemAvatar = document.getElementById('user-avatar');
+    const elemCargo = document.querySelector('.dropdown-user-role');
 
-    if (elemDropdownName) elemDropdownName.innerText = usuarioLogado.nome;
-    if (elemWelcomeName) elemWelcomeName.innerText = usuarioLogado.nome;
-    if (elemAvatar) elemAvatar.innerText = usuarioLogado.inicial;
+    if (elemDropdownName) elemDropdownName.innerText = nome;
+    if (elemWelcomeName) elemWelcomeName.innerText = nome;
+    if (elemAvatar) elemAvatar.innerText = obterIniciaisUsuario(nome) || usuarioLogado.inicial;
+    if (elemCargo) elemCargo.innerText = cargo;
+}
+
+function obterIniciaisUsuario(nome) {
+    const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return "";
+    return partes.length > 1
+        ? `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase()
+        : partes[0][0].toUpperCase();
 }
 
 // Fechar Dropdown ao clicar fora
@@ -951,6 +964,7 @@ function renderRelatorios() {
     let faturadoTotal = 0;
     let lucroTotal = 0;
     let totalTransacoesCount = 0;
+    let vendasSemLucroRegistado = 0;
 
     const mesesNomes = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     
@@ -984,17 +998,17 @@ function renderRelatorios() {
 
         if(incluirVenda) {
             faturadoTotal += v.total;
-            // Cobertura dupla para mapear corretamente o lucro ('lucro' ou 'lucru')
-            let lucroItem = 0;
-            if (v.lucro !== undefined) {
-                lucroItem = v.lucro;
-            } else if (v.lucru !== undefined) {
-                lucroItem = v.lucru;
+            const lucroRegistado = v.lucro !== undefined && v.lucro !== null ? v.lucro : v.lucru;
+            const lucroItem = Number(lucroRegistado);
+            const temLucroRegistado = lucroRegistado !== undefined
+                && lucroRegistado !== null
+                && String(lucroRegistado).trim() !== ""
+                && Number.isFinite(lucroItem);
+            if (temLucroRegistado) {
+                lucroTotal += lucroItem;
             } else {
-                lucroItem = Math.round(v.total * 0.25);
+                vendasSemLucroRegistado++;
             }
-            
-            lucroTotal += lucroItem;
             totalTransacoesCount++;
 
             tbody.innerHTML += `
@@ -1004,7 +1018,7 @@ function renderRelatorios() {
                     <td>${v.produto}</td>
                     <td>${v.quantidade}</td>
                     <td><strong>${v.total.toLocaleString('pt-PT')} Kz</strong></td>
-                    ${mostrarLucro ? `<td class="text-green report-profit-column"><strong>${lucroItem.toLocaleString('pt-PT')} Kz</strong></td>` : ""}
+                    ${mostrarLucro ? `<td class="text-green report-profit-column"><strong>${temLucroRegistado ? `${lucroItem.toLocaleString('pt-PT')} Kz` : "—"}</strong></td>` : ""}
                 </tr>
             `;
         }
@@ -1013,6 +1027,15 @@ function renderRelatorios() {
     document.getElementById('rep-vendas-count').innerText = totalTransacoesCount;
     document.getElementById('rep-receita-count').innerText = faturadoTotal.toLocaleString('pt-PT') + " Kz";
     document.getElementById('rep-lucro-count').innerText = lucroTotal.toLocaleString('pt-PT') + " Kz";
+    const lucroNote = document.getElementById('rep-lucro-note');
+    if (lucroNote) {
+        lucroNote.style.display = vendasSemLucroRegistado === 0 ? "none" : "block";
+        lucroNote.textContent = vendasSemLucroRegistado === 0
+            ? ""
+            : idiomaInterfaceAtual === "en"
+                ? `Profit excluded for ${vendasSemLucroRegistado} sale${vendasSemLucroRegistado === 1 ? "" : "s"} without a recorded cost.`
+                : `Lucro de ${vendasSemLucroRegistado} venda${vendasSemLucroRegistado === 1 ? "" : "s"} sem custo registado não incluído.`;
+    }
 
     if (totalTransacoesCount === 0) {
         tbody.innerHTML = `<tr><td colspan="${mostrarLucro ? 6 : 5}" style="text-align:center; color:#94a3b8; padding: 20px;">Nenhum registo de venda encontrado para o período selecionado.</td></tr>`;
@@ -1022,11 +1045,38 @@ function renderRelatorios() {
 // GERENCIAMENTO DE IBANS EXCLUSIVOS
 function getIbans() {
     const usuario = getUsuarioAtivo();
-    const ibans = localStorage.getItem(`ibans_${usuario}`);
-    
-    return ibans ? JSON.parse(ibans) : [
+    const chaveIbans = `ibans_${usuario}`;
+    const ibans = localStorage.getItem(chaveIbans);
+    const chaveIbansLegada = `smartgest_ibans_${usuario}`;
+    const ibansLegados = localStorage.getItem(chaveIbansLegada);
+    if (ibansLegados !== null) {
+        const ibansAtuais = ibans === null ? [] : JSON.parse(ibans);
+        const ibansConvertidos = JSON.parse(ibansLegados)
+            .map(item => ({ banco: item.banco || "Conta", numero: item.numero || item.iban || "" }))
+            .filter(item => item.numero);
+        const normalizar = item => `${String(item.banco || "").trim().toLowerCase()}|${String(item.numero || "").replace(/\s+/g, "").toUpperCase()}`;
+        const ibansMigrados = [...ibansAtuais];
+        ibansConvertidos.forEach(item => {
+            if (!ibansMigrados.some(atual => normalizar(atual) === normalizar(item))) {
+                ibansMigrados.push(item);
+            }
+        });
+        localStorage.setItem(chaveIbans, JSON.stringify(ibansMigrados));
+        localStorage.removeItem(chaveIbansLegada);
+        return ibansMigrados;
+    }
+
+    if (ibans !== null) return JSON.parse(ibans);
+
+    return [
         { banco: "BAI", numero: "AO06 0040 0000 1234 5678 9012 3" }
     ];
+}
+
+function guardarIbans(ibans) {
+    localStorage.setItem(`ibans_${getUsuarioAtivo()}`, JSON.stringify(ibans));
+    updateIbanDisplays();
+    if (typeof renderizarIbansPerfil === "function") renderizarIbansPerfil();
 }
 
 function updateIbanDisplays() {
@@ -1095,12 +1145,10 @@ function addIban() {
     const ibans = getIbans();
     ibans.push({ banco: banco, numero: numero });
     
-    const usuario = getUsuarioAtivo();
-    localStorage.setItem(`ibans_${usuario}`, JSON.stringify(ibans));
+    guardarIbans(ibans);
     
     bancoInput.value = "";
     numeroInput.value = "";
-    updateIbanDisplays();
     mostrarToastConfig("IBAN adicionado com sucesso.");
 }
 
@@ -1109,9 +1157,7 @@ function removeIban(index) {
         const ibans = getIbans();
         ibans.splice(index, 1);
         
-        const usuario = getUsuarioAtivo();
-        localStorage.setItem(`ibans_${usuario}`, JSON.stringify(ibans));
-        updateIbanDisplays();
+        guardarIbans(ibans);
     }
 }
 
@@ -1677,6 +1723,7 @@ function exportarDadosUsuario() {
         produtos,
         clientes,
         vendas,
+        perfil: JSON.parse(localStorage.getItem(`smartgest_perfil_${usuario}`) || '{}'),
         ibans: getIbans(),
         preferencias: getConfigUsuario()
     };
@@ -1715,6 +1762,8 @@ function limparDadosLocaisUsuario() {
         `vendas_clientes_${usuario}`,
         `vendas_historico_${usuario}`,
         `ibans_${usuario}`,
+        `smartgest_ibans_${usuario}`,
+        `smartgest_perfil_${usuario}`,
         `smartgest_config_${usuario}`,
         `smartgest_seguranca_${usuario}`,
         `smartgest_registo_${usuario}`
