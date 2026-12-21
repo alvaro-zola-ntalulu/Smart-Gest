@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 1. Validar Sessão
     const usuarioLogado = JSON.parse(sessionStorage.getItem('usuario_sessao'));
     if (!usuarioLogado) {
-        window.location.href = '../index.html';
+        window.location.href = '../../index.html';
         return;
     }
     document.getElementById('user-display-name').innerText = usuarioLogado.nome;

@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SMARTGEST - Gestão de Clientes</title>
-    <link rel="stylesheet" href="style/style.css">
+    <title>SMARTGEST - Gestão de Produtos</title>
+    <link rel="stylesheet" href="../style/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style/drawer.css">
-    <link rel="shortcut icon" href="image/logo_smartgest.svg" type="image/x-icon">
+    <link rel="stylesheet" href="../style/drawer.css">
+    <link rel="shortcut icon" href="../image/logo_smartgest.svg" type="image/x-icon">
 </head>
 
 <body>
@@ -17,20 +17,20 @@
 
         <aside class="sidebar">
             <div class="sidebar-logo-box">
-                <img src="image/logo_smartgest2.svg" alt="Logo" class="sidebar-logo"
+                <img src="../image/logo_smartgest2.svg" alt="Logo" class="sidebar-logo"
                     onerror="this.style.display='none'; document.getElementById('fallback-side-title').style.display='block'"
                     style="width: 50px;">
                 <span id="fallback-side-title" class="sidebar-title-text">SMARTGEST</span>
             </div>
             <nav class="sidebar-menu">
                 <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-house"></i> Início</a>
-                <a href="produtos.html" class="menu-item"><i class="fa-solid fa-box"></i> Produtos</a>
+                <a href="produtos.html" class="menu-item active" aria-current="page"><i class="fa-solid fa-box"></i> Produtos</a>
                 <a href="vendas.html" class="menu-item"><i class="fa-solid fa-cart-shopping"></i> Vendas</a>
-                <a href="clientes.html" class="menu-item active" aria-current="page"><i class="fa-solid fa-users"></i> Clientes</a>
+                <a href="clientes.html" class="menu-item"><i class="fa-solid fa-users"></i> Clientes</a>
                 <a href="relatorios.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i>
                     Relatórios</a>
                 <a href="definicoes.html" class="menu-item"><i class="fa-solid fa-gear"></i> Definições</a>
-                <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i>
+                <a href="../pages/rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i>
                     Rede Cooperativa</a>
                 <a href="ajuda.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Ajuda</a>
                 <a href="perfil.html" class="menu-item"><i class="fa-solid fa-user"></i> Perfil</a>
@@ -58,76 +58,98 @@
                             <p class="iban-title"
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                                 <span><i class="fa-solid fa-credit-card text-blue"></i> Os Meus IBANs</span>
+                                Botão para abrir o gestor de IBANs
                                 <button onclick="openIbanManager(event)"
                                     style="background: none; border: none; color: #3b82f6; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
                                     <i class="fa-solid fa-pen-to-square"></i> Gerir
                                 </button>
                             </p>
+
+                            O JS vai injetar a lista de IBANs aqui dentro automaticamente
                             <div id="dropdown-iban-list"></div>
                         </div>
                     </div>
                 </div>
             </header> -->
 
-            <section id="tab-clientes" class="tab-content">
-                <div class="section-header">
-                    <h2><i class="fa-solid fa-users text-blue"></i> Gestão de Clientes</h2>
-                    <button class="btn-primary" onclick="openClientModal()"><i class="fa-solid fa-plus"></i> Novo
-                        Cliente</button>
-                </div>
+            <div class="section-header">
+                <h2><i class="fa-solid fa-box text-blue"></i> Gestão de Produtos</h2>
+                <button class="btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Novo
+                    Produto</button>
+            </div>
 
-                <div id="client-form-container" class="form-card hidden-element" style="margin-bottom: 24px;">
-                    <h4 id="client-form-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 15px;">
-                        Adicionar Novo Cliente</h4>
-                    <input type="hidden" id="client-edit-index">
+            <div id="product-form-container" class="form-card hidden-element" style="margin-bottom: 24px;">
+                <h4 id="product-form-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 15px;">Adicionar
+                    Novo Produto</h4>
+                <input type="hidden" id="product-edit-index">
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-                        <div class="form-field">
-                            <label>Nome Completo</label>
-                            <input type="text" id="cli-nome" placeholder="Ex: Ana Paula">
-                        </div>
-                        <div class="form-field">
-                            <label>Telefone</label>
-                            <input type="text" id="cli-telefone" maxlength="9" pattern="\d{9}"
-                                placeholder="Ex: 923456789" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-                        </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div class="form-field">
+                        <label>Nome do Produto</label>
+                        <input type="text" id="prod-nome" placeholder="Ex: Arroz 5kg">
                     </div>
-
-                    <div style="margin-top: 20px; display: flex; gap: 10px;">
-                        <button class="btn-success" onclick="saveClient()"><i class="fa-solid fa-floppy-disk"></i>
-                            Guardar Cliente</button>
-                        <button class="btn-filter" onclick="closeClientModal()">Cancelar</button>
+                    <div class="form-field">
+                        <label>Preço de Custo (Kz)</label>
+                        <input type="number" id="prod-custo" placeholder="Ex: 1800">
                     </div>
-                </div>
-
-                <div class="table-container">
-                    <table class="tabela-clientes">
-                        <thead>
-                            <tr>
-                                <th>NOME</th>
-                                <th>TELEFONE</th>
-                                <th style="text-align: center; width: 100px;">AÇÕES</th>
-                            </tr>
-                        </thead>
-                        <tbody id="clients-table-body">
-                        </tbody>
-                    </table>
-                    <div class="table-footer"
-                        style="margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
-                        <span id="clients-total-footer">Total de clientes: 0</span>
+                    <div class="form-field">
+                        <label>Preço de Venda (Kz)</label>
+                        <input type="number" id="prod-preco" placeholder="Ex: 2500">
+                    </div>
+                    <div class="form-field">
+                        <label>Lucro (Kz)</label>
+                        <input type="number" id="prod-lucro" placeholder="Calculado automaticamente" readonly>
+                    </div>
+                    <div class="form-field">
+                        <label>Quantidade Stock</label>
+                        <input type="number" id="prod-stock" placeholder="Ex: 10">
                     </div>
                 </div>
-            </section>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="btn-success" onclick="saveProduct()"><i class="fa-solid fa-floppy-disk"></i> Guardar
+                        Produto</button>
+                    <button class="btn-filter" onclick="closeProductModal()">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="form-card" style="margin-bottom: 24px; padding: 16px;">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <i class="fa-solid fa-magnifying-glass style-icon" style="color: #64748b;"></i>
+                    <input type="text" id="search-input" placeholder="Pesquisar produto por nome..."
+                        style="flex-grow: 1; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; font-size: 0.95rem;">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PRODUTO</th>
+                            <th>CUSTO BASE</th>
+                            <th>PREÇO VENDA</th>
+                            <th>LUCRO</th>
+                            <th>STOCK</th>
+                            <th style="text-align: center; width: 100px;">AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table-body">
+                    </tbody>
+                </table>
+                <div class="table-footer" style="margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                    <span id="products-total-footer">Total de produtos: 0</span>
+                </div>
+            </div>
+
         </main>
 
         <footer class="mobile-nav">
             <a href="dashboard.html" class="mobile-nav-item"><i class="fa-solid fa-house"></i><span>Início</span></a>
-            <a href="produtos.html" class="mobile-nav-item"><i class="fa-solid fa-box"></i><span>Produtos</span></a>
+            <a href="produtos.html" class="mobile-nav-item active" aria-current="page"><i class="fa-solid fa-box"></i><span>Produtos</span></a>
             <a href="vendas.html" class="mobile-nav-item central-btn">
                 <div class="plus-circle"><i class="fa-solid fa-plus"></i></div><span>Vender</span>
             </a>
-            <a href="clientes.html" class="mobile-nav-item active" aria-current="page"><i
-                    class="fa-solid fa-users"></i><span>Clientes</span></a>
+            <a href="clientes.html" class="mobile-nav-item"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
 
             <button class="mobile-nav-item" style="background:none; border:none; cursor:pointer;"
                 onclick="toggleMobileDrawer()">
@@ -136,6 +158,7 @@
         </footer>
 
         <div id="drawer-overlay" class="drawer-overlay" onclick="toggleMobileDrawer()"></div>
+
         <aside id="mobile-drawer" class="mobile-drawer">
             <div class="drawer-header">
                 <h3>Opções SmartGest</h3>
@@ -145,7 +168,7 @@
             <nav class="drawer-menu">
                 <a href="relatorios.html" class="drawer-item"><i class="fa-solid fa-file-invoice-dollar"></i> Painel de
                     Relatórios</a>
-                <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
+                <a href="../pages/rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
                         class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="definicoes.html" class="drawer-item"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
                 <a href="ajuda.html" class="drawer-item"><i class="fa-solid fa-circle-question"></i> Centro de Ajuda</a>
@@ -157,9 +180,10 @@
                 </button>
             </nav>
         </aside>
+
     </div>
 
-    <!-- <div id="iban-modal"
+    <div id="iban-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
         <div class="form-card"
             style="width: 90%; max-width: 450px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
@@ -189,26 +213,26 @@
             <div id="modal-iban-list"
                 style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
-    </div> -->
+    </div>
 
-    <div id="delete-client-modal"
+    <div id="delete-product-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(2px);">
         <div
             style="background: white; padding: 24px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);">
             <div style="color: #ef4444; font-size: 3rem; margin-bottom: 12px;">
                 <i class="fa-solid fa-circle-exclamation"></i>
             </div>
-            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-family: sans-serif;">Eliminar Cliente?</h3>
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-family: sans-serif;">Eliminar Produto?</h3>
             <p style="margin: 0 0 24px 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">
-                Tens a certeza que desejas eliminar o cliente <strong id="delete-client-name"
+                Tens a certeza que desejas eliminar o produto <strong id="delete-product-name"
                     style="color: #1e293b;"></strong>? Esta ação não pode ser desfeita.
             </p>
             <div style="display: flex; gap: 12px; justify-content: center;">
-                <button onclick="closeDeleteClientModal()"
+                <button onclick="closeDeleteProductModal()"
                     style="background: #f1f5f9; color: #64748b; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; flex: 1;">
                     Cancelar
                 </button>
-                <button id="confirm-delete-client-btn"
+                <button id="confirm-delete-product-btn"
                     style="background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; flex: 1;">
                     Eliminar
                 </button>
@@ -216,22 +240,22 @@
         </div>
     </div>
 
-    <div id="client-alert-modal"
+    <div id="product-alert-modal"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); align-items: center; justify-content: center; z-index: 2100;">
         <div
             style="background: white; padding: 24px; border-radius: 12px; width: 90%; max-width: 360px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);">
-            <div id="client-alert-icon" style="font-size: 3rem; margin-bottom: 12px;"></div>
-            <h3 id="client-alert-title" style="margin: 0 0 8px 0; color: #1e293b;"></h3>
-            <p id="client-alert-message"
+            <div id="product-alert-icon" style="font-size: 3rem; margin-bottom: 12px;"></div>
+            <h3 id="product-alert-title" style="margin: 0 0 8px 0; color: #1e293b;"></h3>
+            <p id="product-alert-message"
                 style="margin: 0 0 20px 0; color: #64748b; font-size: 0.9rem; line-height: 1.4;"></p>
-            <button onclick="closeClientAlertModal()" id="client-alert-btn"
+            <button onclick="closeProductAlertModal()" id="product-alert-btn"
                 style="background: #2563eb; color: white; border: none; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%;">
                 OK
             </button>
         </div>
     </div>
-    <script src="script/script.js"></script>
-
+    
+    <script src="../script/script.js"></script>
 </body>
 
 </html>

@@ -1438,7 +1438,23 @@ const traducoesTextoPtEn = {
     "Preencha todos os campos de senha.": "Complete all password fields.",
     "A senha atual está incorreta.": "The current password is incorrect.",
     "A nova senha e a confirmação não coincidem.": "The new password and confirmation do not match.",
-    "A nova senha deve ser diferente da senha atual.": "The new password must differ from the current password."
+    "A nova senha deve ser diferente da senha atual.": "The new password must differ from the current password.",
+
+
+    "Canais diretos de suporte operacional do SmartGest.": "Suport Operational channel of SmartGest.",
+    "Perguntas Frequentes (FAQ)": "Frenquentily Awnser and Question (FAQ)",
+    "Como funciona a escolha entre Cliente Registado e Consumidor Avulso?": "How funcion the choise beetween Register Custumer and Walk-in-Custumer",
+    "Na tela de Vendas, a escolha é obrigatória antes de adicionar itens ao carrinho para evitar lançamentos sem origem, ou seja, se não selecionares um tipo de comprador o processo não será efetuado!.": "Do",
+
+    "Por que os dados mudam conforme o utilizador que faz login?": "DO",
+    "Cada conta mantém produtos, clientes, vendas, IBANs e definições isolados por utilizador até à migração completa para MySQL.": "sdsdds",
+    "O PDF dos relatórios não sai como esperado. O que rever?": "sfs",
+    "Confirma o filtro mensal selecionado e se o navegador não bloqueou o download ou impressão do relatório.": "sdd",
+    "Assistente Rápido (Frontend)": "Fast Assistent (Frontend)",
+    "Ex.: como exportar PDF ou corrigir estoque?": "Ex.: how to export PDF or corrigir stock?",
+    "Enviar": "Send",
+
+    "Bem-vindo à Comunidade de Negócios": "Welcome the Comunited of Business",
 };
 const traducoesTextoEnPt = Object.fromEntries(
     Object.entries(traducoesTextoPtEn).map(([portugues, ingles]) => [ingles, portugues])

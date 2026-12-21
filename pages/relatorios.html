@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMARTGEST - Relatórios</title>
-    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="../style/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style/drawer.css">
-    <link rel="shortcut icon" href="image/logo_smartgest.svg" type="image/x-icon">
+    <link rel="stylesheet" href="../style/drawer.css">
+    <link rel="shortcut icon" href="../image/logo_smartgest.svg" type="image/x-icon">
     <style>
     /* Só ativa quando estamos a gerar o PDF */
     .modo-pdf #pdf-header {
@@ -53,7 +53,7 @@
 
         <aside class="sidebar">
             <div class="sidebar-logo-box">
-                <img src="image/logo_smartgest2.svg" alt="Logo" class="sidebar-logo"
+                <img src="../image/logo_smartgest2.svg" alt="Logo" class="sidebar-logo"
                     onerror="this.style.display='none'; document.getElementById('fallback-side-title').style.display='block'"
                     style="width: 50px;">
                 <span id="fallback-side-title" class="sidebar-title-text">SMARTGEST</span>
@@ -70,7 +70,7 @@
                 <a href="clientes.html" class="menu-item"><i class="fa-solid fa-users"></i> Clientes</a>
                 <a href="relatorios.html" class="menu-item active" aria-current="page"><i class="fa-solid fa-file-invoice-dollar"></i> Relatórios</a>
                 <a href="definicoes.html" class="menu-item"><i class="fa-solid fa-gear"></i> Definições</a>
-                <a href="rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
+                <a href="../pages/rede_cooperativa/rede_cooperativa.html" class="menu-item"><i class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="ajuda.html" class="menu-item"><i class="fa-solid fa-circle-question"></i> Ajuda</a>
                 <a href="perfil.html" class="menu-item"><i class="fa-solid fa-user"></i> Perfil</a> -->
             </nav>
@@ -229,7 +229,7 @@
             <nav class="drawer-menu">
                 <a href="relatorios.html" class="drawer-item active" aria-current="page"><i class="fa-solid fa-file-invoice-dollar"></i> Painel de
                     Relatórios</a>
-                <a href="rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
+                <a href="../pages/rede_cooperativa/rede_cooperativa.html" class="drawer-item"><i
                         class="fa-solid fa-handshake"></i> Rede Cooperativa</a>
                 <a href="definicoes.html" class="drawer-item"><i class="fa-solid fa-gear"></i> Definições Gerais</a>
                 <a href="ajuda.html" class="drawer-item"><i class="fa-solid fa-circle-question"></i> Centro de Ajuda</a>
@@ -276,7 +276,7 @@
     </div> -->
 
     <script async src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="script/script.js"></script>
+    <script src="../script/script.js"></script>
     <script>
         async function downloadReportPDF() {
     const area = document.getElementById('report-export-area');
