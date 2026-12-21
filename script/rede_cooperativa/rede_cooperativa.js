@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!usuarioLogado) {
         // Se não houver sessão ativa, expulsa para o login
         console.warn("SmartGest: Acesso negado. Redirecionando para o login...");
-        window.location.href = '../index.html'; // Ajustado o caminho caso a rede esteja numa subpasta
+        window.location.href = '../../index.html';
         return;
     }
 
