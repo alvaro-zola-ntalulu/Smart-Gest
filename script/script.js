@@ -49,7 +49,7 @@ window.addEventListener("load", function() {
     const paginaAtual = path.substring(path.lastIndexOf('/') + 1);
 
     // 2. Bloqueia a execução do renderHeaderUsuario se estiver no index ou no login
-    if (paginaAtual !== "index.html" && paginaAtual !== "" && paginaAtual !== "login.html" && paginaAtual !== "registro.html") {
+    if (paginaAtual !== "../index.html" && paginaAtual !== "" && paginaAtual !== "../login.html" && paginaAtual !== "../registro.html") {
         renderHeaderUsuario();
         updateIbanDisplays(); // CORREÇÃO: Executa aqui de forma segura após carregar o usuário
     }
@@ -90,7 +90,7 @@ function renderHeaderUsuario() {
     const usuarioLogado = JSON.parse(sessionStorage.getItem('usuario_sessao'));
     
     if (!usuarioLogado) {
-        window.location.href = 'index.html';
+        window.location.href = '../index.html';
         return;
     }
 
@@ -168,7 +168,7 @@ function handleLogin(event) {
 function handleLogout() {
     sessionStorage.removeItem('usuario_sessao');
     localStorage.removeItem('usuario_logado');
-    window.location.href = 'index.html';
+    window.location.href = '../index.html';
 }
 
 // ==========================================
