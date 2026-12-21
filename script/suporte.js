@@ -1,4 +1,6 @@
-document.getElementById('suporteForm').addEventListener('submit', function(event) {
+const suporteForm = document.getElementById('suporteForm');
+
+if (suporteForm) suporteForm.addEventListener('submit', function(event) {
     event.preventDefault(); // Impede a página de recarregar
 
     // Captura os dados preenchidos pelo utilizador
