@@ -27,7 +27,7 @@ body {
 
 /*BARRA DE NAVEGAÇÃO SUPERIOR*/
 .main-navbar {
-    background-color: #2563eb; /* Azul vivo e corporativo */
+    background-color:  #142c50; /* Azul vivo e corporativo */
     padding: 15px 30px;
     position: sticky;
     top: 0;
@@ -101,7 +101,7 @@ body {
 
 /*SECÇÃO HERO (Apresentação Principal*/
 .hero-section {
-    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    background: linear-gradient(135deg,  #142c50 0%, #1e40af 100%);
     color: #ffffff;
     padding: 90px 40px;
     position: relative;
@@ -220,6 +220,7 @@ body {
     border: 1px solid rgba(255,255,255,0.1);
 }
 
+
 /*SECÇÃO DE RECURSOS (Grelha de Funcionalidades)*/
 .features-section {
     max-width: 1200px;
@@ -236,7 +237,6 @@ body {
 .section-header h2 {
     font-size: 2.2rem;
     font-weight: 800;
-    color: #0f172a;
     margin-bottom: 12px;
 }
 
@@ -323,7 +323,6 @@ body {
 .local-text-box h2 {
     font-size: 2rem;
     font-weight: 800;
-    color: #0f172a;
     margin: 0 0 20px 0;
 }
 
