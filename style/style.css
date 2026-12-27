@@ -158,10 +158,17 @@ body {
     gap: 6px;
 }
 
-.login-footer {
-    margin-top: 30px;
+.login-footer > a {
+    margin-top: 50px;
     font-size: 0.8rem;
     color: var(--text-muted);
+    text-decoration: none;
+    transition: 0.5s;
+}
+
+.login-footer > a:hover {
+    color: #0b57c5;
+    font-weight: bold;
 }
 
 /* Utilitários */
