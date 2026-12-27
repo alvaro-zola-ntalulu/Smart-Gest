@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="PT">
 
 <head>
     <meta charset="UTF-8">
@@ -10,8 +10,8 @@
 
 <body>
 
-    <div id="login-screen" class="login-container" style="background-image: url(../image/fundosmart.jpg); background-size: cover; background-position: center center;">
-        <div class="login-box">
+    <div id="login-screen" class="login-container" style="background-image: url(../image/fundosmart.jpg); background-size: cover; background-position: center center; background-attachment: fixed;">
+        <div class="login-box" style="margin-top: 150px;">
             <div class="login-logo-container">
                 <img src="../image/logotipo2_smartgest.svg" alt="Logótipo da Empresa" class="app-logo"
                     onerror="this.style.display='none'; document.getElementById('fallback-login-logo').style.display='flex'">
@@ -19,28 +19,57 @@
             </div>
 
             <form id="login-form">
-                <p class="form-label">Bora criar a sua conta!</p>
+                <p class="form-label" style="text-align: center; margin-bottom: 30px; font-size: larger;">Bora criar a sua conta!</p>
+
+                <p class="form-label">1. Identidade e Acesso:</p>
                 <div class="input-group">
-                    <input type="text" id="username" placeholder="Adicione o nome comercial" required autocomplete="off">
+                    <input type="text" id="username" placeholder="Nome Completo*" required autocomplete="off">
                 </div>
                 <div class="input-group">
-                    <input type="number" id="usernumber" placeholder="Adicione o Contacto Comercial" required maxlength="9">
+                    <input type="email" name="usermail" id="usermail" placeholder="Endereço de Email*" required autocomplete="off">
                 </div>
                 <div class="input-group">
-                    <input type="email" id="useremail" placeholder="Adicione o Email Comercial" required>
+                    <input type="number" name="usernumber" id="usernumber" placeholder="Telefone / WhatsApp*" required maxlength="9">
                 </div>
                 <div class="input-group">
-                    <input type="date" id="userdate" required>
+                    <input type="password" name="userpass" id="userpass" placeholder="Senha*" required>
                 </div>
-                
-                    <label for="profissao" style="display: block; text-align: left;">Oque tu fazes?</label>
-                    <select id="profissao" required>
-                        <option value="" disabled selected>Selecione uma opção!</option>
-                        <option value="Cabelereira">Cabelereira</option>
-                        <option value="Informático">Informático</option>
-                        <option value="Padeiro">Padeiro</option>
+                <div class="input-group">
+                    <input type="password" name="userconfipass" id="userconfipass" placeholder="Confirmar Senha*" required>
+                </div>
+
+                <p class="form-label">2. Negócio Base:</p>
+                <div class="input-group">
+                    <input type="text" name="entidade" id="entidade" placeholder="Nome Comercial*" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" name="provincia" id="provincia" placeholder="Província / Município" required>
+                </div>
+                <div class="input-group">
+                    <label for="moeda">Moeda</label>
+                    <select name="moeda" id="moeda">
+                        <option value="" disabled selected>Moeda</option>
+                        <option value="AOA">AOA</option>
+                        <option value="Dollar">USD</option>
                     </select>
+                </div>
+                <div class="input-group">
+                    <input type="text" name="ibans" id="ibans" placeholder="IBAN" maxlength="20">
+                </div>
+                <!-- <div class="input-group">
+                    <p>toggle de resumo diário</p>
+                </div> -->
                
+                <p class="form-label">3. Rede Cooperativa:</p>
+                <div class="input-group">
+                    <input type="text" name="papel" id="papel" placeholder="És Vendedor ou Forncedor?" required>
+                </div>
+
+                <p class="form-label">4. Consetimento e Ação:</p>
+                <div class="input-group">
+                    <input type="checkbox" name="" id="">
+                    <input type="checkbox" name="" id="">
+                </div>
                 <button type="submit" class="btn-login">Criar Conta</button>
             </form>
             
@@ -49,5 +78,4 @@
 
     <script src="../script/script.js"></script>
 </body>
-
 </html>
